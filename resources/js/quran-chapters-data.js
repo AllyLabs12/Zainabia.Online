@@ -85,7 +85,7 @@ const QURAN_CHAPTERS = [
   "classification": "madani",
   "verses": 200,
   "juz": "3–4",
-  "overview": "A Madani chapter answering a Christian delegation's claims about Isa (a), narrating the family of Imran and Maryam, culminating in the Mubahala, and drawing lessons from the Battle of Uhud.",
+  "overview": "A Madani chapter affirming the Oneness of Allah, clarifying the true status of Isa (a), recounting the family of Imran and Maryam (a), recording the Mubahala with the Christians of Najran, and drawing lasting lessons from the Battle of Uhud.",
   "summary": "Al-Imran affirms the Oneness of Allah and clarifies the true nature of Isa (a), narrates the family of Imran — Maryam's father — including her birth and upbringing, records the dialogue with the Christian delegation from Najran that culminates in the Mubahala, and reflects at length on the Battle of Uhud as a trial that taught the believers obedience, patience, and trust in Allah.",
   "themes": ["Tawhid and the true nature of Isa (a)", "The family of Imran and Maryam (a)", "The Mubahala and the station of the Ahlul Bayt (a)", "Divine selection of righteous families", "The Battle of Uhud and its lessons", "Patience, steadfastness, and trust in Allah"],
   "why": "This Surah holds some of the Qur'an's clearest teaching on Isa (a) and Maryam (a), and its Mubahala verse is a foundational proof-text for the station of the Ahlul Bayt (a); its long reflection on Uhud is a sober lesson in how victory and guidance depend on obedience, patience, and trust in Allah even amid the hardest trials.",
