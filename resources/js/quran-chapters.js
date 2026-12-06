@@ -496,6 +496,58 @@
       newRound();
     })();
 
+    /* ---- Name ↔ Number (works across all 114 names) ---- */
+    (function numNameGame() {
+      const qEl = document.getElementById("qg-numname-question");
+      const optsEl = document.getElementById("qg-numname-options");
+      const feedbackEl = document.getElementById("qg-numname-feedback");
+      const scoreEl = document.getElementById("qg-numname-score");
+      const totalEl = document.getElementById("qg-numname-total");
+      if (!qEl) return;
+
+      let score = 0, total = 0, current = null, direction = null;
+
+      function next() {
+        feedbackEl.textContent = "";
+        feedbackEl.className = "qg-feedback";
+        current = DATA[Math.floor(Math.random() * DATA.length)];
+        direction = Math.random() < 0.5 ? "nameToNumber" : "numberToName";
+        const distractors = sample(DATA.filter((d) => d.n !== current.n), 3);
+
+        if (direction === "nameToNumber") {
+          qEl.textContent = "Which chapter number is " + current.translit + "?";
+          const options = shuffle([current].concat(distractors));
+          optsEl.innerHTML = options.map((o) =>
+            '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.n + "</button>"
+          ).join("");
+        } else {
+          qEl.textContent = "Which Surah is chapter number " + current.n + "?";
+          const options = shuffle([current].concat(distractors));
+          optsEl.innerHTML = options.map((o) =>
+            '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
+          ).join("");
+        }
+      }
+      optsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qg-opt");
+        if (!btn || !current) return;
+        total++;
+        const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
+        else {
+          const msg = direction === "nameToNumber"
+            ? current.translit + " is chapter " + current.n + "."
+            : "Chapter " + current.n + " is " + current.translit + ".";
+          feedbackEl.textContent = "Not quite — " + msg;
+          feedbackEl.className = "qg-feedback is-wrong";
+        }
+        scoreEl.textContent = score;
+        totalEl.textContent = total;
+        setTimeout(next, 1000);
+      });
+      next();
+    })();
+
     /* ---- Quick Fire Quiz (mixed question types) ---- */
     (function quickFireGame() {
       const qEl = document.getElementById("qg-qf-question");

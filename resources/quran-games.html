@@ -148,6 +148,7 @@
       <button class="qg-tab" data-game="guess">Guess the Surah</button>
       <button class="qg-tab" data-game="match">Match the Theme</button>
       <button class="qg-tab" data-game="order">Chapter Order</button>
+      <button class="qg-tab" data-game="numname">Name ↔ Number</button>
       <button class="qg-tab" data-game="quickfire">Quick Fire Quiz</button>
     </div>
 
@@ -203,6 +204,19 @@
         <p class="qg-feedback" id="qg-order-feedback"></p>
         <div class="qg-controls-row">
           <button class="qg-btn" id="qg-order-new" type="button">New round</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="qg-panel" id="qg-panel-numname" data-game-panel="numname">
+      <div class="qg-stage">
+        <h2>Name ↔ Number</h2>
+        <p class="qg-instructions">Match the Surah's Romanized name to its chapter number — in either direction.</p>
+        <p class="qg-prompt-clue" id="qg-numname-question"></p>
+        <div class="qg-options" id="qg-numname-options"></div>
+        <p class="qg-feedback" id="qg-numname-feedback"></p>
+        <div class="qg-status-row">
+          <span>Score: <b id="qg-numname-score">0</b> / <b id="qg-numname-total">0</b></span>
         </div>
       </div>
     </section>
