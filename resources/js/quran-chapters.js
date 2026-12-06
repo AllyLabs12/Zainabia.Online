@@ -331,7 +331,7 @@
       function next() {
         current = DATA[Math.floor(Math.random() * DATA.length)];
         arEl.textContent = current.ar;
-        enEl.textContent = surahLabel(current);
+        enEl.textContent = "Surah " + current.n + " — " + surahLabel(current);
         feedbackEl.textContent = "";
         feedbackEl.className = "qz-feedback";
         optsEl.innerHTML = ["makki", "madani"].map((c) =>
@@ -344,7 +344,7 @@
         total++;
         const correct = btn.getAttribute("data-choice") === current.classification;
         if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qz-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — " + surahLabel(current) + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
+        else { feedbackEl.textContent = "Not quite — Surah " + current.n + " — " + surahLabel(current) + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 4000);
