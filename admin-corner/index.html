@@ -14,49 +14,112 @@
   /* Admin portal — scoped styles (prefixed .adp-). Deliberately plain and
      unthemed by visitor choice: this page is reached by direct link only,
      never from site navigation, so it doesn't need the public theme switcher. */
-  .adp-wrap{ max-width: 640px; margin: 0 auto; padding: 4.5rem 1.5rem; text-align:center; }
+  body{ background: var(--bg); }
+  .adp-topbar{ border-bottom:1px solid var(--border); padding: 1rem 1.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .adp-brand{ display:flex; align-items:center; gap:.6rem; font-family: var(--font-display); font-weight:700; }
+  .adp-brand img{ width:34px; height:34px; border-radius:50%; border:1px solid var(--border); object-fit:contain; }
+  .adp-signout{ background:none; border:1px solid var(--border); color: var(--text-muted); border-radius:999px; padding:.45rem 1rem; font-size:.82rem; font-weight:600; cursor:pointer; font-family: var(--font-body); }
+  .adp-signout:hover{ border-color: var(--accent); color: var(--accent-soft); }
+
+  /* ---- Login view ---- */
+  .adp-wrap{ max-width: 440px; margin: 0 auto; padding: 4.5rem 1.5rem; text-align:center; }
   .adp-mark{ width:56px; height:56px; border-radius:50%; border:1px solid var(--border); object-fit:contain; margin:0 auto 1.5rem; display:block; }
   .adp-eyebrow{ color: var(--accent-soft); letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; font-weight:700; margin-bottom:.6rem; }
-  .adp-wrap h1{ font-size: clamp(1.6rem, 4vw, 2.1rem); margin-bottom: .6em; }
-  .adp-card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.75rem; text-align:left; margin-top: 2rem; }
-  .adp-card p{ font-size:.92rem; }
-  .adp-card ul{ margin: 0 0 1em; padding-left: 1.2em; color: var(--text-muted); font-size:.92rem; }
-  .adp-card li{ margin-bottom:.4em; }
-  .adp-status{ display:inline-flex; align-items:center; gap:.5rem; font-size:.8rem; font-weight:700; color: var(--accent-soft); background: color-mix(in srgb, var(--accent) 12%, transparent); border:1px solid var(--border); border-radius:999px; padding:.35rem .9rem; margin-bottom: 1rem; }
+  .adp-wrap h1{ font-size: clamp(1.5rem, 4vw, 1.9rem); margin-bottom: .6em; }
+  .adp-card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 1.9rem 1.75rem; text-align:left; margin-top: 1.5rem; }
+  .adp-field{ margin-bottom: 1rem; }
+  .adp-label{ display:block; font-size:.82rem; font-weight:700; color: var(--text); margin-bottom:.4rem; }
+  .adp-input{ width:100%; background: var(--bg-alt); color: var(--text); border:1px solid var(--border); border-radius:10px; padding:.65rem .8rem; font-family: var(--font-body); font-size:.92rem; }
+  .adp-input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  .adp-submit{ display:block; width:100%; background: var(--accent); color:#1a1406; border:none; border-radius:999px; padding:.8rem 1.2rem; font-weight:700; font-size:.95rem; cursor:pointer; font-family: var(--font-body); margin-top:.3rem; }
+  .adp-submit:hover{ background: var(--accent-soft); }
+  .adp-submit:disabled{ opacity:.6; cursor:default; }
+  .adp-error{ color:#e4625a; font-size:.85rem; margin-top:.8rem; text-align:center; }
+  .adp-hint{ color: var(--text-muted); font-size:.78rem; margin-top:1.2rem; line-height:1.5; }
   .adp-back{ display:inline-block; margin-top: 2rem; font-size:.85rem; color: var(--text-muted); border-bottom:1px solid var(--border); padding-bottom:.15rem; }
   .adp-back:hover{ color: var(--accent-soft); }
+
+  /* ---- Dashboard view ---- */
+  .adp-dash{ max-width: 920px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .adp-dash-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; }
+  .adp-dash-head h1{ font-size: clamp(1.4rem, 3.5vw, 1.8rem); margin:0; }
+  .adp-filters{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+  .adp-filter{ background: var(--bg-alt); border:1px solid var(--border); color: var(--text-muted); border-radius:999px; padding:.4rem .95rem; font-size:.82rem; font-weight:600; cursor:pointer; font-family: var(--font-body); }
+  .adp-filter.is-active{ border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .adp-empty{ color: var(--text-muted); text-align:center; padding: 3rem 1rem; }
+  .adp-loading{ color: var(--text-muted); text-align:center; padding: 3rem 1rem; }
+
+  .adp-item{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.4rem; margin-bottom: 1rem; }
+  .adp-item-head{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.7rem; }
+  .adp-badge{ font-size:.72rem; font-weight:700; letter-spacing:.02em; border-radius:999px; padding:.25rem .7rem; border:1px solid var(--border); color: var(--text-muted); }
+  .adp-badge-category{ color: var(--accent-soft); border-color: var(--border); }
+  .adp-badge-status-new{ color:#e4625a; border-color:#e4625a; }
+  .adp-badge-status-in_review{ color: var(--accent-soft); border-color: var(--accent); }
+  .adp-badge-status-resolved{ color: var(--text-muted); }
+  .adp-time{ font-size:.78rem; color: var(--text-muted); margin-left:auto; }
+  .adp-message{ font-size:.95rem; color: var(--text); margin-bottom:.8rem; white-space:pre-wrap; }
+  .adp-meta{ font-size:.78rem; color: var(--text-muted); margin-bottom:.9rem; line-height:1.6; }
+  .adp-meta strong{ color: var(--text); }
+  .adp-actions{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .adp-action-btn{ background:none; border:1px solid var(--border); color: var(--text-muted); border-radius:999px; padding:.35rem .85rem; font-size:.78rem; font-weight:600; cursor:pointer; font-family: var(--font-body); }
+  .adp-action-btn:hover{ border-color: var(--accent); color: var(--accent-soft); }
+  .adp-action-btn.is-current{ border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 12%, transparent); cursor:default; }
+
+  [hidden]{ display:none !important; }
 </style>
 </head>
 <body>
 
-<main id="adp-main">
-  <div class="adp-wrap">
-    <img class="adp-mark" src="../assets/logo-mark.png" alt="Zainabia.Online">
-    <p class="adp-eyebrow">Admin &amp; Moderator Portal</p>
-    <h1>This area isn't open yet</h1>
+<div id="adp-login-view">
+  <main id="adp-main">
+    <div class="adp-wrap">
+      <img class="adp-mark" src="../assets/logo-mark.png" alt="Zainabia.Online">
+      <p class="adp-eyebrow">Admin &amp; Moderator Portal</p>
+      <h1>Sign in</h1>
 
-    <div class="adp-card">
-      <span class="adp-status">🔒 Login not yet built</span>
-      <p>
-        Feedback and issue reports submitted from the site are already being collected
-        safely — this page is where admins and moderators will sign in to review,
-        triage, and respond to them.
-      </p>
-      <p>The sign-in system for this portal is being planned separately. Once it's in place, this page will show:</p>
-      <ul>
-        <li>Every feedback / report submission, newest first — with its category, message, and the exact page/section it came from</li>
-        <li>Submitter name &amp; WhatsApp number when shared, or "Anonymous" when not</li>
-        <li>Status tracking (new / in review / resolved) for admins and moderators</li>
-      </ul>
-      <p style="margin-bottom:0;">
-        Until real accounts exist, this route only shows this placeholder — the data
-        itself is protected at the database level, not just by this page being hard to find.
-      </p>
+      <div class="adp-card">
+        <form id="adp-login-form">
+          <div class="adp-field">
+            <label class="adp-label" for="adp-email">Email</label>
+            <input class="adp-input" type="email" id="adp-email" required autocomplete="username">
+          </div>
+          <div class="adp-field">
+            <label class="adp-label" for="adp-password">Password</label>
+            <input class="adp-input" type="password" id="adp-password" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="adp-submit" id="adp-login-submit">Sign in</button>
+          <p id="adp-login-error" class="adp-error" hidden></p>
+        </form>
+        <p class="adp-hint">Accounts for this portal are created directly in the project's Supabase dashboard (Authentication → Users) — there's no public sign-up here.</p>
+      </div>
+
+      <a class="adp-back" href="../index.html">← Back to Zainabia.Online</a>
     </div>
+  </main>
+</div>
 
-    <a class="adp-back" href="../index.html">← Back to Zainabia.Online</a>
+<div id="adp-dash-view" hidden>
+  <div class="adp-topbar">
+    <div class="adp-brand">
+      <img src="../assets/logo-mark.png" alt="">
+      <span>Zainabia.Online — Admin</span>
+    </div>
+    <button type="button" class="adp-signout" id="adp-signout">Sign out</button>
   </div>
-</main>
+  <main class="adp-dash">
+    <div class="adp-dash-head">
+      <h1>Feedback &amp; Reports</h1>
+    </div>
+    <div class="adp-filters" id="adp-filters">
+      <button type="button" class="adp-filter is-active" data-filter="all">All</button>
+      <button type="button" class="adp-filter" data-filter="new">New</button>
+      <button type="button" class="adp-filter" data-filter="in_review">In Review</button>
+      <button type="button" class="adp-filter" data-filter="resolved">Resolved</button>
+    </div>
+    <div id="adp-list"></div>
+  </main>
+</div>
 
+<script src="admin.js?v=20261206a"></script>
 </body>
 </html>
