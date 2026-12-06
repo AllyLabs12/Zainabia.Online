@@ -57,6 +57,19 @@
   const passwordSuccess = document.getElementById("adp-password-success");
   const passwordSubmit = document.getElementById("adp-password-submit");
 
+  const accountNameEl = document.getElementById("adp-account-name");
+  const burgerToggle = document.getElementById("adp-burger-toggle");
+  const burgerMenu = document.getElementById("adp-burger-menu");
+
+  const setPasswordOverlay = document.getElementById("adp-set-password-overlay");
+  const setPasswordCloseBtn = document.getElementById("adp-set-password-close");
+  const setPasswordForm = document.getElementById("adp-set-password-form");
+  const setPasswordTargetEl = document.getElementById("adp-set-password-target");
+  const setPasswordError = document.getElementById("adp-set-password-error");
+  const setPasswordSuccess = document.getElementById("adp-set-password-success");
+  const setPasswordSubmit = document.getElementById("adp-set-password-submit");
+  let setPasswordTargetId = null;
+
   const tabsEl = document.getElementById("adp-tabs");
   const tabModeratorsBtn = document.getElementById("adp-tab-moderators");
   const feedbackViewEl = document.getElementById("adp-view-feedback");
@@ -192,7 +205,12 @@
         return;
       }
 
-      tabModeratorsBtn.hidden = myProfile.role !== "super_admin";
+      // Any approved staff member (super_admin or moderator) can see the
+      // Moderators tab now — what they can actually do inside it differs by
+      // role (see renderProfiles below), enforced server-side by RLS, not
+      // just by this tab being visible.
+      tabModeratorsBtn.hidden = false;
+      accountNameEl.textContent = myProfile.name || myProfile.email;
       showDash();
       switchTab("feedback");
       loadFeedback();
@@ -206,7 +224,7 @@
     tabsEl.querySelectorAll(".adp-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tab));
     feedbackViewEl.hidden = tab !== "feedback";
     moderatorsViewEl.hidden = tab !== "moderators";
-    if (tab === "moderators" && myProfile && myProfile.role === "super_admin") {
+    if (tab === "moderators" && myProfile) {
       loadProfiles();
       loadInvites();
     }
@@ -234,12 +252,21 @@
     }
   }
 
+  // Moderators can see and act on other moderators' pending requests, but —
+  // per how this portal is meant to work — they never see or touch the
+  // SuperAdmin's own row at all, and only the SuperAdmin can revoke an
+  // already-approved moderator, re-approve a previously rejected/revoked
+  // one, or set a moderator's password directly. RLS enforces all of this
+  // server-side too; this is just the UI reflecting what each viewer can do.
   function renderProfiles() {
-    if (!profiles.length) {
+    const isSuperAdminViewer = !!(myProfile && myProfile.role === "super_admin");
+    const visible = profiles.filter((p) => p.role !== "super_admin" || isSuperAdminViewer);
+
+    if (!visible.length) {
       profilesListEl.innerHTML = '<p class="adp-empty">No one yet.</p>';
       return;
     }
-    profilesListEl.innerHTML = profiles
+    profilesListEl.innerHTML = visible
       .map((p) => {
         const isSelf = myProfile && p.id === myProfile.id;
         let actions = "";
@@ -248,16 +275,21 @@
             actions = `
               <button type="button" class="adp-action-btn" data-approve="${p.id}">Approve</button>
               <button type="button" class="adp-action-btn" data-reject="${p.id}">Reject</button>`;
-          } else if (p.status === "approved") {
-            actions = `<button type="button" class="adp-action-btn" data-revoke="${p.id}">Revoke access</button>`;
-          } else {
-            actions = `<button type="button" class="adp-action-btn" data-approve="${p.id}">Re-approve</button>`;
+          } else if (isSuperAdminViewer) {
+            if (p.status === "approved") {
+              actions = `
+                <button type="button" class="adp-action-btn" data-set-password="${p.id}" data-email="${escapeHtml(p.email)}">Set password</button>
+                <button type="button" class="adp-action-btn" data-revoke="${p.id}">Revoke access</button>`;
+            } else {
+              actions = `<button type="button" class="adp-action-btn" data-approve="${p.id}">Re-approve</button>`;
+            }
           }
         }
+        const displayName = p.name ? `${escapeHtml(p.name)} <span class="adp-person-email-sub">(${escapeHtml(p.email)})</span>` : escapeHtml(p.email);
         return `
         <div class="adp-person">
           <div>
-            <div class="adp-person-email">${escapeHtml(p.email)}${isSelf ? " (you)" : ""}</div>
+            <div class="adp-person-email">${displayName}${isSelf ? " (you)" : ""}</div>
             <div class="adp-person-role">${p.role === "super_admin" ? "Super Admin" : "Moderator"} &middot; ${PROFILE_STATUS_LABELS[p.status] || p.status}</div>
           </div>
           <div class="adp-person-spacer"></div>
@@ -270,6 +302,17 @@
   profilesListEl.addEventListener("click", async (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
+
+    if (btn.dataset.setPassword) {
+      setPasswordTargetId = btn.dataset.setPassword;
+      setPasswordTargetEl.textContent = `Setting a new password for ${btn.dataset.email || "this moderator"}.`;
+      setPasswordForm.reset();
+      setPasswordError.hidden = true;
+      setPasswordSuccess.hidden = true;
+      setPasswordOverlay.hidden = false;
+      return;
+    }
+
     const id = btn.dataset.approve || btn.dataset.reject || btn.dataset.revoke;
     if (!id) return;
     const status = btn.dataset.approve ? "approved" : btn.dataset.reject ? "rejected" : "revoked";
@@ -290,6 +333,56 @@
       await loadProfiles();
     } catch {
       btn.disabled = false;
+    }
+  });
+
+  // ---- Moderators: SuperAdmin setting a moderator's password directly ----
+
+  setPasswordCloseBtn.addEventListener("click", () => {
+    setPasswordOverlay.hidden = true;
+  });
+  setPasswordOverlay.addEventListener("click", (e) => {
+    if (e.target === setPasswordOverlay) setPasswordOverlay.hidden = true;
+  });
+  setPasswordForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setPasswordError.hidden = true;
+    setPasswordSuccess.hidden = true;
+
+    const newPassword = document.getElementById("adp-set-new-password").value;
+    const confirmPassword = document.getElementById("adp-set-new-password-confirm").value;
+    if (newPassword !== confirmPassword) {
+      setPasswordError.textContent = "Those passwords don't match.";
+      setPasswordError.hidden = false;
+      return;
+    }
+    if (!setPasswordTargetId) {
+      setPasswordError.textContent = "No moderator selected.";
+      setPasswordError.hidden = false;
+      return;
+    }
+
+    setPasswordSubmit.disabled = true;
+    try {
+      const res = await apiFetch("/functions/v1/admin-set-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target_user_id: setPasswordTargetId, new_password: newPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Couldn't update that password.");
+
+      setPasswordSuccess.textContent = "Password updated.";
+      setPasswordSuccess.hidden = false;
+      setPasswordForm.reset();
+      setTimeout(() => {
+        setPasswordOverlay.hidden = true;
+      }, 1200);
+    } catch (err) {
+      setPasswordError.textContent = err.message;
+      setPasswordError.hidden = false;
+    } finally {
+      setPasswordSubmit.disabled = false;
     }
   });
 
@@ -321,10 +414,15 @@
       invitesListEl.innerHTML = '<p class="adp-empty">No invite links yet.</p>';
       return;
     }
+    const isSuperAdminViewer = !!(myProfile && myProfile.role === "super_admin");
     invitesListEl.innerHTML = invites
       .map((inv) => {
         const status = inviteStatusLabel(inv);
-        const canRevoke = status === "Active";
+        // Revoking is limited to the invite's own creator or the SuperAdmin
+        // (matching the server-side policy) — showing the button to anyone
+        // else would just fail silently against RLS.
+        const canRevoke = status === "Active" && (isSuperAdminViewer || (myProfile && inv.created_by === myProfile.id));
+        const canCopy = status === "Active";
         return `
         <div class="adp-person">
           <div>
@@ -332,7 +430,8 @@
             <div class="adp-person-role">${status} &middot; expires ${formatTime(inv.expires_at)}</div>
           </div>
           <div class="adp-person-spacer"></div>
-          ${canRevoke ? `<button type="button" class="adp-action-btn" data-copy-token="${inv.token}">Copy link</button><button type="button" class="adp-action-btn" data-revoke-invite="${inv.token}">Revoke</button>` : ""}
+          ${canCopy ? `<button type="button" class="adp-action-btn" data-copy-token="${inv.token}">Copy link</button>` : ""}
+          ${canRevoke ? `<button type="button" class="adp-action-btn" data-revoke-invite="${inv.token}">Revoke</button>` : ""}
         </div>`;
       })
       .join("");
@@ -568,6 +667,27 @@
     } finally {
       forgotSubmit.disabled = false;
     }
+  });
+
+  // ---- Burger menu (account name + Sign out, Change password, and room
+  // for whatever gets added to this menu later) ----
+  function closeBurgerMenu() {
+    burgerMenu.hidden = true;
+    burgerToggle.setAttribute("aria-expanded", "false");
+  }
+  burgerToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = burgerMenu.hidden;
+    burgerMenu.hidden = !willOpen;
+    burgerToggle.setAttribute("aria-expanded", String(willOpen));
+  });
+  burgerMenu.addEventListener("click", (e) => {
+    // Let the item's own handler run (change-password / sign-out), then
+    // close the menu — except on a disabled/non-actionable click target.
+    if (e.target.closest(".adp-burger-item")) closeBurgerMenu();
+  });
+  document.addEventListener("click", (e) => {
+    if (!burgerMenu.hidden && !e.target.closest(".adp-account")) closeBurgerMenu();
   });
 
   // ---- Change password (signed in) ----

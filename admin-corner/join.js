@@ -28,6 +28,7 @@
     successEl.hidden = true;
     submitBtn.disabled = true;
 
+    const name = document.getElementById("join-name").value.trim();
     const email = document.getElementById("join-email").value.trim();
     const password = document.getElementById("join-password").value;
 
@@ -39,7 +40,7 @@
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         },
-        body: JSON.stringify({ token, email, password }),
+        body: JSON.stringify({ token, name, email, password }),
       });
       const data = await res.json().catch(() => ({}));
 
