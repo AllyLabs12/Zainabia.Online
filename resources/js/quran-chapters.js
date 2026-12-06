@@ -1,0 +1,575 @@
+/**
+ * Know Your Qur'an — Qur'an Chapters.
+ * Shared rendering logic for all four pages (directory, individual chapter,
+ * explore-by-topic, games). Each init function checks for its own page's
+ * root element before doing anything, so one file can be included
+ * everywhere, same pattern as asma-ul-husna.js.
+ *
+ * Data comes from quran-chapters-data.js (window.QURAN_CHAPTERS).
+ */
+(function () {
+  const DATA = (typeof QURAN_CHAPTERS !== "undefined") ? QURAN_CHAPTERS : [];
+  const REAL = DATA.filter((d) => !d.isStub);
+
+  const TOPIC_LABELS = {
+    tawheed: "Tawheed",
+    prophets: "Prophets",
+    worship: "Worship",
+    family: "Family",
+    morality: "Morality",
+    hereafter: "Hereafter",
+    patience: "Patience",
+    justice: "Justice"
+  };
+
+  function byN(n) {
+    return DATA.find((d) => d.n === n);
+  }
+  function getParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+  function escapeHTML(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function sample(arr, k) {
+    return shuffle(arr).slice(0, k);
+  }
+  function pillClass(classification) {
+    return classification === "makki" ? "qc-pill-makki" : "qc-pill-madani";
+  }
+  function pillLabel(classification) {
+    return classification === "makki" ? "Makki" : "Madani";
+  }
+
+  /* ================================================================== */
+  /* Directory page (resources/quran-chapters.html)                      */
+  /* ================================================================== */
+  function initDirectory() {
+    const grid = document.getElementById("qc-grid");
+    if (!grid) return;
+
+    const countEl = document.getElementById("qc-count");
+    const searchInput = document.getElementById("qc-search");
+    const classSelect = document.getElementById("qc-filter-class");
+    const themeSelect = document.getElementById("qc-filter-theme");
+    const juzSelect = document.getElementById("qc-filter-juz");
+
+    // Populate Juz' 1–30
+    for (let j = 1; j <= 30; j++) {
+      const opt = document.createElement("option");
+      opt.value = String(j);
+      opt.textContent = "Juz' " + j;
+      juzSelect.appendChild(opt);
+    }
+
+    function cardHTML(item) {
+      const searchBlob = [
+        item.en, item.ar, item.translit,
+        (item.keywords || []).join(" "),
+        (item.topics || []).join(" ")
+      ].join(" ").toLowerCase().replace(/"/g, "&quot;");
+
+      const body = item.isStub
+        ? '<p class="qc-stub-note">Full study content for this chapter is being written — name, classification, verse count, and Juz\' are accurate now.</p>'
+        : (
+          '<p class="qc-overview">' + escapeHTML(item.overview) + "</p>" +
+          '<button class="qc-more" type="button" aria-expanded="false">More detail +</button>' +
+          '<div class="qc-detail" hidden>' +
+            '<ul class="qc-detail-themes">' + (item.themes || []).map((t) => "<li>" + escapeHTML(t) + "</li>").join("") + "</ul>" +
+            '<div class="qc-detail-keywords">' + (item.keywords || []).map((k) => '<span class="qc-mini-keyword">' + escapeHTML(k) + "</span>").join("") + "</div>" +
+            '<p class="qc-detail-hook">“' + escapeHTML(item.hook) + '”</p>' +
+          "</div>"
+        );
+
+      return (
+        '<div class="qc-card" data-n="' + item.n + '" data-class="' + item.classification +
+        '" data-topics="' + (item.topics || []).join(",") + '" data-juz="' + escapeHTML(item.juz) +
+        '" data-search="' + searchBlob + '">' +
+          '<div class="qc-card-head">' +
+            '<span class="qc-badge">' + item.n + "</span>" +
+            '<span class="qc-ar" lang="ar" dir="rtl">' + item.ar + "</span>" +
+          "</div>" +
+          '<p class="qc-translit">' + item.translit + "</p>" +
+          '<h3 class="qc-en">' + item.en + "</h3>" +
+          '<div class="qc-tag-row">' +
+            '<span class="qc-pill ' + pillClass(item.classification) + '">' + pillLabel(item.classification) + "</span>" +
+            '<span class="qc-meta-mini">' + item.verses + " verses · Juz' " + item.juz + "</span>" +
+          "</div>" +
+          body +
+          '<div class="qc-card-foot">' +
+            '<a class="qc-view-btn" href="quran-chapter.html?n=' + item.n + '">View Details →</a>' +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    grid.innerHTML = DATA.map(cardHTML).join("");
+    if (countEl) countEl.textContent = DATA.length;
+
+    function applyFilters() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const cls = classSelect.value;
+      const theme = themeSelect.value;
+      const juz = juzSelect.value;
+      let shown = 0;
+      grid.querySelectorAll(".qc-card").forEach((card) => {
+        const matchesQ = !q || card.getAttribute("data-search").includes(q);
+        const matchesClass = !cls || card.getAttribute("data-class") === cls;
+        const topics = (card.getAttribute("data-topics") || "").split(",");
+        const matchesTheme = !theme || topics.includes(theme);
+        const juzRange = card.getAttribute("data-juz") || "";
+        const matchesJuz = !juz || juzRange.split(/[–-]/).map((s) => s.trim()).some((part) => part === juz) ||
+          (juzRange.includes("–") && (() => {
+            const [lo, hi] = juzRange.split("–").map((s) => parseInt(s, 10));
+            const j = parseInt(juz, 10);
+            return j >= lo && j <= hi;
+          })());
+        const match = matchesQ && matchesClass && matchesTheme && matchesJuz;
+        card.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      if (countEl) countEl.textContent = shown;
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+    classSelect.addEventListener("change", applyFilters);
+    themeSelect.addEventListener("change", applyFilters);
+    juzSelect.addEventListener("change", applyFilters);
+
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".qc-more");
+      if (!btn) return;
+      const card = btn.closest(".qc-card");
+      const detail = card.querySelector(".qc-detail");
+      const open = !detail.hidden;
+      detail.hidden = open;
+      btn.setAttribute("aria-expanded", String(!open));
+      btn.textContent = open ? "More detail +" : "Less detail −";
+    });
+
+    // Study Mode: ?mode=study opens every card's detail on load.
+    if (getParam("mode") === "study") {
+      grid.querySelectorAll(".qc-more").forEach((btn) => {
+        const card = btn.closest(".qc-card");
+        const detail = card.querySelector(".qc-detail");
+        if (detail) {
+          detail.hidden = false;
+          btn.setAttribute("aria-expanded", "true");
+          btn.textContent = "Less detail −";
+        }
+      });
+    }
+  }
+
+  /* ================================================================== */
+  /* Individual chapter page (resources/quran-chapter.html)               */
+  /* ================================================================== */
+  function initChapterDetail() {
+    const root = document.getElementById("qd-content");
+    if (!root) return;
+
+    const n = parseInt(getParam("n") || getParam("surah") || "1", 10);
+    const item = byN(n);
+
+    if (!item) {
+      root.innerHTML = '<div class="qd-not-found"><h1>Chapter not found</h1><p>That Surah number doesn’t exist. <a href="quran-chapters.html">Return to the Chapter Directory</a>.</p></div>';
+      return;
+    }
+
+    document.title = item.en + " (" + item.translit + ") — Know Your Qur'an | Zainabia.Online";
+
+    const heroHTML =
+      '<section class="qd-hero">' +
+        '<p class="qd-kicker">Resources · Know Your Qur’an · Surah ' + item.n + "</p>" +
+        '<div class="qd-ar" lang="ar" dir="rtl">' + item.ar + "</div>" +
+        '<p class="qd-translit">' + item.translit + "</p>" +
+        '<h1 class="qd-en">' + item.en + "</h1>" +
+        '<div class="qd-meta-row">' +
+          '<span class="qd-pill ' + pillClass(item.classification) + '">' + pillLabel(item.classification) + "</span>" +
+          '<span class="qd-meta-chip"><b>' + item.verses + "</b> Verses</span>" +
+          '<span class="qd-meta-chip">Juz’ <b>' + item.juz + "</b></span>" +
+        "</div>" +
+        (item.overview ? '<p class="qd-overview">' + escapeHTML(item.overview) + "</p>" : "") +
+      "</section>";
+
+    if (item.isStub) {
+      root.innerHTML = heroHTML +
+        '<div class="qd-stub-card">' +
+          "<h2>Full study content is on its way</h2>" +
+          "<p>This chapter’s name, classification, verse count, and Juz’ are accurate now. Its summary, themes, memory hook, and keywords are being written up and will appear here in a future update.</p>" +
+        "</div>";
+      return;
+    }
+
+    const relatedHTML = (item.related || []).map((rn) => {
+      const r = byN(rn);
+      if (!r) return "";
+      return '<a href="quran-chapter.html?n=' + rn + '">' + r.en + " (" + rn + ")</a>";
+    }).join("");
+
+    root.innerHTML = heroHTML +
+      '<div class="qd-block">' +
+        "<h2>Summary</h2>" +
+        "<p>" + escapeHTML(item.summary) + "</p>" +
+      "</div>" +
+      '<div class="qd-block">' +
+        "<h2>Main Themes</h2>" +
+        '<ul class="qd-themes">' + (item.themes || []).map((t) => "<li>" + escapeHTML(t) + "</li>").join("") + "</ul>" +
+      "</div>" +
+      '<div class="qd-block">' +
+        "<h2>Why It Matters</h2>" +
+        "<p>" + escapeHTML(item.why) + "</p>" +
+      "</div>" +
+      '<div class="qd-block">' +
+        "<h2>Memory Hook</h2>" +
+        '<p class="qd-hook">“' + escapeHTML(item.hook) + '”</p>' +
+      "</div>" +
+      '<div class="qd-block">' +
+        "<h2>Memory Keywords</h2>" +
+        '<div class="qd-keywords">' + (item.keywords || []).map((k) => '<span class="qd-keyword">' + escapeHTML(k) + "</span>").join("") + "</div>" +
+      "</div>" +
+      (relatedHTML ? '<div class="qd-block"><h2>Related Surahs</h2><div class="qd-related">' + relatedHTML + "</div></div>" : "") +
+      (item.shiaNote ? '<div class="qd-block"><div class="qd-note"><b>A closer look:</b> ' + escapeHTML(item.shiaNote) + "</div></div>" : "");
+  }
+
+  /* ================================================================== */
+  /* Explore by Topic page (resources/quran-themes.html)                  */
+  /* ================================================================== */
+  function initThemes() {
+    const tabRow = document.getElementById("qt-topic-row");
+    if (!tabRow) return;
+
+    const headEl = document.getElementById("qt-topic-head");
+    const gridEl = document.getElementById("qt-grid");
+    const topicKeys = Object.keys(TOPIC_LABELS);
+
+    tabRow.innerHTML = topicKeys.map((key) =>
+      '<button class="qt-topic-btn" data-topic="' + key + '" type="button">' + TOPIC_LABELS[key] + "</button>"
+    ).join("");
+
+    function render(topic) {
+      tabRow.querySelectorAll(".qt-topic-btn").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-topic") === topic);
+      });
+
+      const matches = REAL.filter((d) => (d.topics || []).includes(topic));
+
+      headEl.innerHTML = "<h2>" + TOPIC_LABELS[topic] + "</h2><p>Surahs whose main themes speak to " + TOPIC_LABELS[topic].toLowerCase() + ".</p>";
+
+      if (!matches.length) {
+        gridEl.innerHTML = '<p class="qt-empty">No chapters are written up for this topic yet — more are added with each content batch. Check back soon, or try another topic.</p>';
+        return;
+      }
+
+      gridEl.innerHTML = matches.map((item) => (
+        '<a class="qt-card" href="quran-chapter.html?n=' + item.n + '">' +
+          '<div class="qt-card-head">' +
+            '<span class="qt-badge">' + item.n + "</span>" +
+            '<span class="qt-ar" lang="ar" dir="rtl">' + item.ar + "</span>" +
+          "</div>" +
+          '<h3 class="qt-en">' + item.en + "</h3>" +
+          '<p class="qt-overview">' + escapeHTML(item.overview) + "</p>" +
+        "</a>"
+      )).join("");
+    }
+
+    tabRow.addEventListener("click", (e) => {
+      const btn = e.target.closest(".qt-topic-btn");
+      if (!btn) return;
+      render(btn.getAttribute("data-topic"));
+    });
+
+    render(topicKeys[0]);
+  }
+
+  /* ================================================================== */
+  /* Games page (resources/quran-games.html)                              */
+  /* ================================================================== */
+  function initGames() {
+    const tabs = document.getElementById("qg-tabs");
+    if (!tabs) return;
+
+    const coverageNote = document.getElementById("qg-coverage-note");
+    if (coverageNote) {
+      coverageNote.textContent = REAL.length + " of " + DATA.length + " chapters have full study content so far — games that depend on themes and clues will have more variety as that grows.";
+    }
+
+    function switchTo(game) {
+      tabs.querySelectorAll(".qg-tab").forEach((t) => t.classList.toggle("is-active", t.getAttribute("data-game") === game));
+      document.querySelectorAll(".qg-panel").forEach((p) => p.classList.toggle("is-active", p.getAttribute("data-game-panel") === game));
+    }
+    tabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".qg-tab");
+      if (!btn) return;
+      switchTo(btn.getAttribute("data-game"));
+    });
+
+    /* ---- Makki or Madani? (works across all 114 names) ---- */
+    (function makkiGame() {
+      const arEl = document.getElementById("qg-makki-ar");
+      const enEl = document.getElementById("qg-makki-en");
+      const optsEl = document.getElementById("qg-makki-options");
+      const feedbackEl = document.getElementById("qg-makki-feedback");
+      const scoreEl = document.getElementById("qg-makki-score");
+      const totalEl = document.getElementById("qg-makki-total");
+      if (!arEl) return;
+      let score = 0, total = 0, current = null;
+
+      function next() {
+        current = DATA[Math.floor(Math.random() * DATA.length)];
+        arEl.textContent = current.ar;
+        enEl.textContent = current.en + " (" + current.translit + ")";
+        feedbackEl.textContent = "";
+        feedbackEl.className = "qg-feedback";
+        optsEl.innerHTML = ["makki", "madani"].map((c) =>
+          '<button class="qg-opt" data-choice="' + c + '" type="button">' + pillLabel(c) + "</button>"
+        ).join("");
+      }
+      optsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qg-opt");
+        if (!btn || !current) return;
+        total++;
+        const correct = btn.getAttribute("data-choice") === current.classification;
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — " + current.en + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        scoreEl.textContent = score;
+        totalEl.textContent = total;
+        setTimeout(next, 900);
+      });
+      next();
+    })();
+
+    /* ---- Guess the Surah (clue-based; needs written-up chapters) ---- */
+    (function guessGame() {
+      const clueEl = document.getElementById("qg-guess-clue");
+      const optsEl = document.getElementById("qg-guess-options");
+      const feedbackEl = document.getElementById("qg-guess-feedback");
+      const nextClueBtn = document.getElementById("qg-guess-next-clue");
+      const skipBtn = document.getElementById("qg-guess-skip");
+      const scoreEl = document.getElementById("qg-guess-score");
+      const totalEl = document.getElementById("qg-guess-total");
+      if (!clueEl) return;
+
+      const pool = REAL.filter((d) => (d.clues || []).length);
+      let score = 0, total = 0, current = null, clueIndex = 0;
+
+      function renderOptions() {
+        const distractorPool = DATA.filter((d) => d.n !== current.n);
+        const distractors = sample(distractorPool, 3);
+        const options = shuffle([current].concat(distractors));
+        optsEl.innerHTML = options.map((o) =>
+          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.en + "</button>"
+        ).join("");
+      }
+      function next() {
+        if (!pool.length) {
+          clueEl.textContent = "No clue-based chapters are written up yet — check back once more are added.";
+          optsEl.innerHTML = "";
+          return;
+        }
+        current = pool[Math.floor(Math.random() * pool.length)];
+        clueIndex = 0;
+        clueEl.textContent = current.clues[0];
+        feedbackEl.textContent = "";
+        feedbackEl.className = "qg-feedback";
+        renderOptions();
+      }
+      optsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qg-opt");
+        if (!btn || !current) return;
+        total++;
+        const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
+        if (correct) { score++; feedbackEl.textContent = "Correct — it was " + current.en + "!"; feedbackEl.className = "qg-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — it was " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        scoreEl.textContent = score;
+        totalEl.textContent = total;
+        setTimeout(next, 1100);
+      });
+      nextClueBtn.addEventListener("click", () => {
+        if (!current) return;
+        clueIndex = Math.min(clueIndex + 1, current.clues.length - 1);
+        clueEl.textContent = current.clues[clueIndex];
+      });
+      skipBtn.addEventListener("click", next);
+      next();
+    })();
+
+    /* ---- Match the Theme (needs written-up chapters) ---- */
+    (function matchGame() {
+      const themeEl = document.getElementById("qg-match-theme");
+      const optsEl = document.getElementById("qg-match-options");
+      const feedbackEl = document.getElementById("qg-match-feedback");
+      const scoreEl = document.getElementById("qg-match-score");
+      const totalEl = document.getElementById("qg-match-total");
+      if (!themeEl) return;
+
+      const pool = REAL.filter((d) => (d.themes || []).length);
+      let score = 0, total = 0, current = null, currentTheme = null;
+
+      function next() {
+        if (pool.length < 2) {
+          themeEl.textContent = "Need at least two written-up chapters for this game — check back once more are added.";
+          optsEl.innerHTML = "";
+          return;
+        }
+        current = pool[Math.floor(Math.random() * pool.length)];
+        currentTheme = current.themes[Math.floor(Math.random() * current.themes.length)];
+        themeEl.textContent = "“" + currentTheme + "”";
+        feedbackEl.textContent = "";
+        feedbackEl.className = "qg-feedback";
+        const distractors = sample(pool.filter((d) => d.n !== current.n), Math.min(3, pool.length - 1));
+        const options = shuffle([current].concat(distractors));
+        optsEl.innerHTML = options.map((o) =>
+          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.en + "</button>"
+        ).join("");
+      }
+      optsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qg-opt");
+        if (!btn || !current) return;
+        total++;
+        const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — that theme belongs to " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        scoreEl.textContent = score;
+        totalEl.textContent = total;
+        setTimeout(next, 1100);
+      });
+      next();
+    })();
+
+    /* ---- Chapter Order Challenge (works across all 114 names) ---- */
+    (function orderGame() {
+      const poolEl = document.getElementById("qg-order-pool");
+      const feedbackEl = document.getElementById("qg-order-feedback");
+      const newRoundBtn = document.getElementById("qg-order-new");
+      if (!poolEl) return;
+
+      let round = [];
+      let placedCount = 0;
+
+      function newRound() {
+        const start = Math.floor(Math.random() * (DATA.length - 6));
+        round = shuffle(DATA.slice(start, start + 6));
+        placedCount = 0;
+        feedbackEl.textContent = "";
+        feedbackEl.className = "qg-feedback";
+        poolEl.innerHTML = round.map((item) =>
+          '<li class="qg-order-item" data-n="' + item.n + '" tabindex="0">' +
+            '<span>' + item.en + " (" + item.translit + ")</span>" +
+            '<span class="qg-order-pos"></span>' +
+          "</li>"
+        ).join("");
+      }
+
+      poolEl.addEventListener("click", (e) => {
+        const li = e.target.closest(".qg-order-item");
+        if (!li || li.classList.contains("is-placed")) return;
+        const remaining = round.filter((item) => !document.querySelector('.qg-order-item[data-n="' + item.n + '"].is-placed'));
+        const lowest = remaining.reduce((min, item) => (item.n < min.n ? item : min), remaining[0]);
+        const clickedN = parseInt(li.getAttribute("data-n"), 10);
+        if (clickedN === lowest.n) {
+          placedCount++;
+          li.classList.add("is-placed");
+          li.querySelector(".qg-order-pos").textContent = placedCount;
+          feedbackEl.textContent = "";
+          if (placedCount === round.length) {
+            feedbackEl.textContent = "Round complete — well done!";
+            feedbackEl.className = "qg-feedback is-correct";
+            setTimeout(newRound, 1500);
+          }
+        } else {
+          feedbackEl.textContent = "Not yet — find the lowest-numbered Surah remaining first.";
+          feedbackEl.className = "qg-feedback is-wrong";
+        }
+      });
+      newRoundBtn.addEventListener("click", newRound);
+      newRound();
+    })();
+
+    /* ---- Quick Fire Quiz (mixed question types) ---- */
+    (function quickFireGame() {
+      const qEl = document.getElementById("qg-qf-question");
+      const optsEl = document.getElementById("qg-qf-options");
+      const feedbackEl = document.getElementById("qg-qf-feedback");
+      const scoreEl = document.getElementById("qg-qf-score");
+      const totalEl = document.getElementById("qg-qf-total");
+      if (!qEl) return;
+
+      const allThemes = REAL.flatMap((d) => d.themes || []);
+      let score = 0, total = 0, answerCheck = null;
+
+      const QUESTION_TYPES = ["classification", "verses", "enname"].concat(REAL.length ? ["theme"] : []);
+
+      function next() {
+        feedbackEl.textContent = "";
+        feedbackEl.className = "qg-feedback";
+        const type = QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)];
+        const item = (type === "theme" ? REAL : DATA)[Math.floor(Math.random() * (type === "theme" ? REAL.length : DATA.length))];
+
+        if (type === "classification") {
+          qEl.textContent = "Is " + item.en + " (" + item.translit + ") Makki or Madani?";
+          const options = ["makki", "madani"];
+          renderOptions(options.map((c) => ({ label: pillLabel(c), value: c })), item.classification);
+        } else if (type === "verses") {
+          qEl.textContent = "How many verses does " + item.en + " have?";
+          const distractors = sample([item.verses - 3, item.verses + 2, item.verses + 7].filter((v) => v > 0 && v !== item.verses), 3);
+          const options = shuffle([item.verses].concat(distractors));
+          renderOptions(options.map((v) => ({ label: String(v), value: v })), item.verses);
+        } else if (type === "enname") {
+          qEl.textContent = "What is the English name of Surah " + item.translit + " (" + item.ar + ")?";
+          const distractors = sample(DATA.filter((d) => d.n !== item.n), 3);
+          const options = shuffle([item].concat(distractors));
+          renderOptions(options.map((o) => ({ label: o.en, value: o.n })), item.n);
+        } else if (type === "theme") {
+          qEl.textContent = "Which of these is a main theme of " + item.en + "?";
+          const wrongPool = allThemes.filter((t) => !item.themes.includes(t));
+          const distractors = sample(wrongPool.length >= 3 ? wrongPool : allThemes, 3);
+          const correctTheme = item.themes[Math.floor(Math.random() * item.themes.length)];
+          const options = shuffle([correctTheme].concat(distractors));
+          renderOptions(options.map((t) => ({ label: t, value: t })), correctTheme);
+        }
+      }
+
+      function renderOptions(options, correctValue) {
+        answerCheck = correctValue;
+        optsEl.innerHTML = options.map((o, i) =>
+          '<button class="qg-opt" data-i="' + i + '" type="button">' + escapeHTML(String(o.label)) + "</button>"
+        ).join("");
+        optsEl._values = options.map((o) => o.value);
+      }
+
+      optsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qg-opt");
+        if (!btn) return;
+        total++;
+        const chosen = optsEl._values[parseInt(btn.getAttribute("data-i"), 10)];
+        const correct = chosen === answerCheck;
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — try the next one."; feedbackEl.className = "qg-feedback is-wrong"; }
+        scoreEl.textContent = score;
+        totalEl.textContent = total;
+        setTimeout(next, 900);
+      });
+      next();
+    })();
+
+    switchTo("makki");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initDirectory();
+    initChapterDetail();
+    initThemes();
+    initGames();
+  });
+})();
