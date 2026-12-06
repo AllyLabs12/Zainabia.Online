@@ -515,7 +515,7 @@
         const distractors = sample(DATA.filter((d) => d.n !== current.n), 3);
 
         if (direction === "nameToNumber") {
-          qEl.textContent = "Which chapter number is " + current.translit + "?";
+          qEl.textContent = "Which chapter number is " + current.translit + " (" + current.en + ")?";
           const options = shuffle([current].concat(distractors));
           optsEl.innerHTML = options.map((o) =>
             '<button class="qz-opt" data-n="' + o.n + '" type="button">' + o.n + "</button>"
@@ -524,7 +524,7 @@
           qEl.textContent = "Which Surah is chapter number " + current.n + "?";
           const options = shuffle([current].concat(distractors));
           optsEl.innerHTML = options.map((o) =>
-            '<button class="qz-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
+            '<button class="qz-opt" data-n="' + o.n + '" type="button">' + o.translit + " (" + o.en + ")</button>"
           ).join("");
         }
       }
@@ -536,8 +536,8 @@
         if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qz-feedback is-correct"; }
         else {
           const msg = direction === "nameToNumber"
-            ? current.translit + " is chapter " + current.n + "."
-            : "Chapter " + current.n + " is " + current.translit + ".";
+            ? current.translit + " (" + current.en + ") is chapter " + current.n + "."
+            : "Chapter " + current.n + " is " + current.translit + " (" + current.en + ").";
           feedbackEl.textContent = "Not quite — " + msg;
           feedbackEl.className = "qz-feedback is-wrong";
         }
