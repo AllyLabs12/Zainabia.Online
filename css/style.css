@@ -331,23 +331,9 @@ p{ margin: 0 0 1em; color: var(--text-muted); }
   .aa-panel{ background: color-mix(in srgb, var(--surface) 96%, transparent); }
 }
 
-/* ---- Feedback / Report Issue ---- */
+/* ---- Feedback / Report ---- */
 .fb-nav-link{ display:inline-flex; align-items:center; gap:.35rem; }
 .fb-nav-link .fb-nav-icon{ font-size:.9em; line-height:1; }
-
-.fb-section-trigger{
-  display:flex; justify-content:flex-end;
-  margin-top: 1.5rem;
-}
-.hero .fb-section-trigger{ justify-content:center; margin-top: 2.25rem; }
-.fb-trigger-btn{
-  display:inline-flex; align-items:center; gap:.4rem;
-  background:none; border:1px solid var(--border); border-radius: 999px;
-  padding:.4rem .9rem; font-family: var(--font-body); font-size:.78rem; font-weight:600;
-  color: var(--text-muted); cursor:pointer; transition: border-color var(--speed), color var(--speed);
-}
-.fb-trigger-btn:hover{ border-color: var(--accent); color: var(--accent-soft); }
-.fb-trigger-btn .fb-trigger-icon{ font-size:1em; line-height:1; }
 
 .fb-overlay{
   position: fixed; inset:0; z-index: 400;

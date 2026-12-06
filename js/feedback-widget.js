@@ -1,13 +1,18 @@
 /**
- * Feedback / Report Issue widget.
+ * Feedback / Report widget.
  *
- * - Adds a "Feedback / Report Issue" link to the desktop nav and the mobile
- *   side menu on every page (generic — just records which page it was sent
- *   from, no section).
- * - Auto-scans every top-level <section> inside <main id="main"> and adds a
- *   small "Feedback on this section" trigger at the end of each one — these
- *   record the section's id/title too, so submissions are self-locating with
- *   no per-page wiring required.
+ * - Adds a single "Feedback / Report" link to the desktop nav and the mobile
+ *   side menu on every page — this is the only entry point now (there used
+ *   to also be a separate inline "Feedback on this section" button at the
+ *   end of every section, but on mobile those either went unnoticed or
+ *   added clutter to a long scrolling page, so that's gone in favour of
+ *   making the one menu link itself section-aware).
+ * - While the visitor scrolls, an IntersectionObserver quietly tracks which
+ *   top-level <section> of <main> is most in view. When they open the
+ *   feedback form, it's pre-filled with that section's heading as a plain,
+ *   editable text field — so it still self-locates like before, but the
+ *   visitor can see what was guessed and correct it (or clear it for
+ *   general page feedback) before sending.
  * - Submits straight to Supabase (PostgREST) with the public anon key. RLS on
  *   the `feedback` table only allows INSERT for anon — nothing can be read
  *   back with this key, so the key being public in this file is safe.
@@ -34,7 +39,7 @@
   ];
 
   let modalEl = null;
-  let currentSource = { type: "menu" };
+  let guessedSection = null; // { id, title } | null — best guess from scroll position when the modal opened
 
   function buildModal() {
     const overlay = document.createElement("div");
@@ -56,8 +61,12 @@
           <h3 id="fb-modal-title">Feedback &amp; Report</h3>
           <button type="button" class="fb-modal-close" id="fb-modal-close" aria-label="Close">✕</button>
         </div>
-        <p id="fb-modal-context" class="fb-modal-context"></p>
         <form id="fb-form">
+          <div class="fb-field">
+            <label class="fb-label" for="fb-section-title">Which part of the site is this about?</label>
+            <input class="fb-text-input" type="text" id="fb-section-title" placeholder="Leave blank for general feedback about this page">
+            <p id="fb-modal-context" class="fb-modal-context"></p>
+          </div>
           <div class="fb-field">
             <span class="fb-label">What's this about?</span>
             <div class="fb-option-grid">${optionsHtml}</div>
@@ -111,12 +120,13 @@
       })
     );
 
-    overlay.querySelector("#fb-form").addEventListener("submit", onSubmit);
-  }
+    // Once the visitor edits the guessed section themselves, stop showing
+    // the "we guessed this" hint — it no longer describes what's in the box.
+    overlay.querySelector("#fb-section-title").addEventListener("input", () => {
+      overlay.querySelector("#fb-modal-context").textContent = "";
+    });
 
-  function sectionLabel(source) {
-    if (source.type === "section") return `This feedback will be tagged to the <strong>${escapeHtml(source.title)}</strong> section of this page.`;
-    return "This feedback will be tagged to this page (general).";
+    overlay.querySelector("#fb-form").addEventListener("submit", onSubmit);
   }
 
   function escapeHtml(str) {
@@ -125,10 +135,17 @@
     return div.innerHTML;
   }
 
-  function openModal(source) {
+  function openModal() {
     if (!modalEl) buildModal();
-    currentSource = source;
-    modalEl.querySelector("#fb-modal-context").innerHTML = sectionLabel(source);
+    const sectionInput = modalEl.querySelector("#fb-section-title");
+    const context = modalEl.querySelector("#fb-modal-context");
+    if (guessedSection) {
+      sectionInput.value = guessedSection.title;
+      context.innerHTML = `We guessed this from where you were on the page — feel free to correct it, or clear it for general feedback.`;
+    } else {
+      sectionInput.value = "";
+      context.textContent = "";
+    }
     const status = modalEl.querySelector("#fb-status");
     status.textContent = "";
     status.className = "fb-status";
@@ -150,8 +167,15 @@
     const status = form.querySelector("#fb-status");
     const isAnon = form.querySelector('input[name="fb-anon"]:checked').value === "anon";
     const message = form.querySelector("#fb-message").value.trim();
+    const sectionTitle = form.querySelector("#fb-section-title").value.trim();
 
     if (!message) return;
+
+    // Only keep the section id (used for internal linking) when the
+    // visitor left the guessed title exactly as it was — if they typed
+    // their own text instead, it's still saved (as section_title) just
+    // without an id to match it to.
+    const sectionId = guessedSection && sectionTitle === guessedSection.title ? guessedSection.id : null;
 
     const payload = {
       category: form.querySelector('input[name="fb-category"]:checked').value,
@@ -159,11 +183,11 @@
       is_anonymous: isAnon,
       name: isAnon ? null : form.querySelector("#fb-name").value.trim() || null,
       whatsapp: isAnon ? null : form.querySelector("#fb-whatsapp").value.trim() || null,
-      source_type: currentSource.type,
+      source_type: sectionTitle ? "section" : "menu",
       page_path: location.pathname,
       page_title: document.title,
-      section_id: currentSource.type === "section" ? currentSource.id : null,
-      section_title: currentSource.type === "section" ? currentSource.title : null,
+      section_id: sectionId,
+      section_title: sectionTitle || null,
       user_agent: navigator.userAgent,
     };
 
@@ -211,7 +235,7 @@
       a.innerHTML = navLinkHtml();
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        openModal({ type: "menu" });
+        openModal();
       });
       desktopNav.appendChild(a);
     }
@@ -225,7 +249,7 @@
       a.innerHTML = navLinkHtml();
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        openModal({ type: "menu" });
+        openModal();
       });
       // Insert before the theme switcher so it reads as part of the nav list.
       const themeBlock = mobileNav.querySelector(".mobile-theme");
@@ -242,36 +266,55 @@
       .replace(/(^-|-$)/g, "");
   }
 
-  function injectSectionTriggers() {
-    // Match any top-level <main>'s direct <section> children, rather than
-    // requiring main#main specifically — resources/tajweed.html uses
-    // <main id="cover">, and a selector tied to #main silently found zero
-    // sections there, so every submission from that page fell back to the
-    // generic "(general)" tag no matter which lesson the visitor was on.
+  // Quietly tracks which top-level <section> of <main> is most in view as
+  // the visitor scrolls, so the feedback form can be pre-filled with it —
+  // without needing a separate inline button cluttering every section.
+  function setupSectionTracking() {
     const sections = document.querySelectorAll("main > section");
-    sections.forEach((section, i) => {
-      if (section.querySelector(":scope > .fb-section-trigger")) return;
+    if (!sections.length || !("IntersectionObserver" in window)) return;
 
+    const visibility = new Map(); // section id -> intersection ratio
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const id = entry.target.getAttribute("data-fb-section-id");
+          if (entry.isIntersecting) {
+            visibility.set(id, entry.intersectionRatio);
+          } else {
+            visibility.delete(id);
+          }
+        });
+
+        let bestId = null;
+        let bestRatio = 0;
+        visibility.forEach((ratio, id) => {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        });
+
+        if (bestId) {
+          const el = document.querySelector(`main > section[data-fb-section-id="${bestId}"]`);
+          guessedSection = el ? { id: bestId, title: el.getAttribute("data-fb-section-title") } : null;
+        } else {
+          guessedSection = null;
+        }
+      },
+      { threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
+
+    sections.forEach((section, i) => {
       const heading = section.querySelector("h1, h2, h3");
       const title = heading ? heading.textContent.trim() : document.title;
       const id = section.id || slugify(title) || `section-${i + 1}`;
-
-      const wrap = document.createElement("div");
-      wrap.className = "fb-section-trigger";
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fb-trigger-btn";
-      btn.innerHTML = `<span class="fb-trigger-icon" aria-hidden="true">💬</span>Feedback on this section`;
-      btn.addEventListener("click", () => openModal({ type: "section", id, title }));
-      wrap.appendChild(btn);
-
-      // Append inside the section's inner content wrapper when there is one,
-      // so the trigger lines up with the rest of the section's content.
-      const innerWrap = section.querySelector(":scope > div");
-      (innerWrap || section).appendChild(wrap);
+      section.setAttribute("data-fb-section-id", id);
+      section.setAttribute("data-fb-section-title", title);
+      observer.observe(section);
     });
   }
 
   injectNavLinks();
-  injectSectionTriggers();
+  setupSectionTracking();
 })();
