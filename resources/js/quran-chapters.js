@@ -53,6 +53,16 @@
   function surahLabel(o) {
     return o.translit + " (" + o.en + ")";
   }
+  /* Markup for a Surah shown as a tappable option/card: chapter number
+     (small), Romanized name (prominent), English name (subtext, no
+     brackets) — stacked on three lines. */
+  function surahOptionHTML(o) {
+    return (
+      '<span class="qz-opt-num">Surah ' + o.n + "</span>" +
+      '<span class="qz-opt-translit">' + escapeHTML(o.translit) + "</span>" +
+      '<span class="qz-opt-en">' + escapeHTML(o.en) + "</span>"
+    );
+  }
 
   /* ================================================================== */
   /* Directory page (resources/quran-chapters.html)                      */
@@ -371,7 +381,7 @@
         const distractors = sample(distractorPool, 3);
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qz-opt" data-n="' + o.n + '" type="button">' + surahLabel(o) + "</button>"
+          '<button class="qz-opt qz-opt-surah" data-n="' + o.n + '" type="button">' + surahOptionHTML(o) + "</button>"
         ).join("");
       }
       function next() {
@@ -433,7 +443,7 @@
         const distractors = sample(pool.filter((d) => d.n !== current.n), Math.min(3, pool.length - 1));
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qz-opt" data-n="' + o.n + '" type="button">' + surahLabel(o) + "</button>"
+          '<button class="qz-opt qz-opt-surah" data-n="' + o.n + '" type="button">' + surahOptionHTML(o) + "</button>"
         ).join("");
       }
       optsEl.addEventListener("click", (e) => {
@@ -527,7 +537,7 @@
           qEl.textContent = "Which Surah is chapter number " + current.n + "?";
           const options = shuffle([current].concat(distractors));
           optsEl.innerHTML = options.map((o) =>
-            '<button class="qz-opt" data-n="' + o.n + '" type="button">' + surahLabel(o) + "</button>"
+            '<button class="qz-opt qz-opt-surah" data-n="' + o.n + '" type="button">' + surahOptionHTML(o) + "</button>"
           ).join("");
         }
       }
@@ -584,7 +594,7 @@
         } else {
           qEl.textContent = "Which Surah does this memory hook belong to? " + current.hook;
           optsEl.innerHTML = options.map((o) =>
-            '<button class="qz-opt" data-n="' + o.n + '" type="button">' + escapeHTML(surahLabel(o)) + "</button>"
+            '<button class="qz-opt qz-opt-surah" data-n="' + o.n + '" type="button">' + surahOptionHTML(o) + "</button>"
           ).join("");
         }
       }

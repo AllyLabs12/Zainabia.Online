@@ -58,11 +58,16 @@
   .qz-opt.is-correct{ background: rgba(76,163,96,.22); border-color: #3f9a57; }
   .qz-opt.is-wrong{ background: rgba(210,70,70,.18); border-color: #d24646; }
 
+  .qz-opt-surah{ display:flex; flex-direction:column; align-items:center; gap:.2rem; padding-top:.6rem; padding-bottom:.6rem; }
+  .qz-opt-num{ font-size: calc(.72rem * var(--site-scale-general, 1)); font-weight:600; color: var(--text-muted); letter-spacing:.02em; }
+  .qz-opt-translit{ font-size: calc(.98rem * var(--site-scale-general, 1)); font-weight:700; color: var(--text); }
+  .qz-opt-en{ font-size: calc(.78rem * var(--site-scale-general, 1)); font-weight:500; color: var(--text-muted); }
+
   .qz-order-list{ list-style:none; margin: 0 0 1.2rem; padding:0; display:flex; flex-direction:column; gap:.5rem; }
   .qz-order-item{
-    padding:.65rem 1rem; border-radius: var(--radius); border: 1px solid var(--border);
+    padding:.55rem 1rem; border-radius: var(--radius); border: 1px solid var(--border);
     background: var(--bg-alt); color: var(--text); font-weight:600; cursor:pointer; text-align:left;
-    font-size: calc(.92rem * var(--site-scale-general, 1)); display:flex; justify-content:space-between; gap:.6rem;
+    font-size: calc(.92rem * var(--site-scale-general, 1)); display:flex; align-items:center; justify-content:space-between; gap:.6rem;
   }
   .qz-order-item.is-placed{ background: rgba(76,163,96,.18); border-color:#3f9a57; cursor:default; }
   .qz-order-pos{ color: var(--accent-soft); font-weight:700; }
@@ -265,7 +270,7 @@
 <script src="../js/main.js?v=20261126e"></script>
 <script src="../js/display-controls.js?v=20261126e"></script>
 <script src="../js/feedback-widget.js?v=20261206c"></script>
-<script src="js/quran-chapters-data.js?v=20261207a"></script>
-<script src="js/quran-chapters.js?v=20261207a"></script>
+<script src="js/quran-chapters-data.js?v=20261207b"></script>
+<script src="js/quran-chapters.js?v=20261207b"></script>
 </body>
 </html>
