@@ -149,6 +149,7 @@
       <button class="qz-tab" data-quiz="match">Match the Theme</button>
       <button class="qz-tab" data-quiz="order">Chapter Order</button>
       <button class="qz-tab" data-quiz="numname">Name ↔ Number</button>
+      <button class="qz-tab" data-quiz="hookmatch">Match Surah &amp; Hook</button>
       <button class="qz-tab" data-quiz="quickfire">Quick Fire Quiz</button>
     </div>
 
@@ -217,6 +218,19 @@
         <p class="qz-feedback" id="qz-numname-feedback"></p>
         <div class="qz-status-row">
           <span>Score: <b id="qz-numname-score">0</b> / <b id="qz-numname-total">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="qz-panel" id="qz-panel-hookmatch" data-quiz-panel="hookmatch">
+      <div class="qz-stage">
+        <h2>Match Surah &amp; Hook</h2>
+        <p class="qz-instructions">Match each Surah to its memory hook — in either direction.</p>
+        <p class="qz-prompt-clue" id="qz-hookmatch-question"></p>
+        <div class="qz-options" id="qz-hookmatch-options"></div>
+        <p class="qz-feedback" id="qz-hookmatch-feedback"></p>
+        <div class="qz-status-row">
+          <span>Score: <b id="qz-hookmatch-score">0</b> / <b id="qz-hookmatch-total">0</b></span>
         </div>
       </div>
     </section>

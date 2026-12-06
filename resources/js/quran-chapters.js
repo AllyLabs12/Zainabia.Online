@@ -548,6 +548,61 @@
       next();
     })();
 
+    /* ---- Match Surah & Hook (needs written-up chapters) ---- */
+    (function hookMatchQuiz() {
+      const qEl = document.getElementById("qz-hookmatch-question");
+      const optsEl = document.getElementById("qz-hookmatch-options");
+      const feedbackEl = document.getElementById("qz-hookmatch-feedback");
+      const scoreEl = document.getElementById("qz-hookmatch-score");
+      const totalEl = document.getElementById("qz-hookmatch-total");
+      if (!qEl) return;
+
+      const pool = REAL.filter((d) => d.hook);
+      let score = 0, total = 0, current = null, direction = null;
+
+      function surahLabel(o) {
+        return o.translit + " (" + o.en + ")";
+      }
+
+      function next() {
+        feedbackEl.textContent = "";
+        feedbackEl.className = "qz-feedback";
+        if (pool.length < 4) {
+          qEl.textContent = "Need at least four written-up chapters for this quiz — check back once more are added.";
+          optsEl.innerHTML = "";
+          return;
+        }
+        current = pool[Math.floor(Math.random() * pool.length)];
+        direction = Math.random() < 0.5 ? "surahToHook" : "hookToSurah";
+        const distractors = sample(pool.filter((d) => d.n !== current.n), 3);
+        const options = shuffle([current].concat(distractors));
+
+        if (direction === "surahToHook") {
+          qEl.textContent = "Which memory hook belongs to " + surahLabel(current) + "?";
+          optsEl.innerHTML = options.map((o) =>
+            '<button class="qz-opt" data-n="' + o.n + '" type="button">“' + escapeHTML(o.hook) + '”</button>'
+          ).join("");
+        } else {
+          qEl.textContent = "Which Surah does this memory hook belong to? “" + current.hook + "”";
+          optsEl.innerHTML = options.map((o) =>
+            '<button class="qz-opt" data-n="' + o.n + '" type="button">' + escapeHTML(surahLabel(o)) + "</button>"
+          ).join("");
+        }
+      }
+      optsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qz-opt");
+        if (!btn || !current) return;
+        total++;
+        const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qz-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — that hook belongs to " + surahLabel(current) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
+        scoreEl.textContent = score;
+        totalEl.textContent = total;
+        setTimeout(next, 1400);
+      });
+      next();
+    })();
+
     /* ---- Quick Fire Quiz (mixed question types) ---- */
     (function quickFireQuiz() {
       const qEl = document.getElementById("qz-qf-question");
