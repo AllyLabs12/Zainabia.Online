@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Qur'an Chapter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="A Surah of the Holy Qur'an — Arabic, transliteration, classification, themes, summary, memory hook, and keywords.">
+<title id="qd-title-tag">Qur'an Chapter — Know Your Qur'an | Zainabia.Online</title>
+<link rel="icon" type="image/png" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=20261126e">
+<style>
+  /* ---- Qur'an Chapter (individual) — scoped styles (prefixed .qd-) ---- */
+  .qd-page{ max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+
+  .qd-back-link{ display:inline-flex; align-items:center; gap:.4rem; font-size: calc(.85rem * var(--site-scale-general, 1)); color: var(--text-muted); margin: 2.4rem 0 1.4rem; }
+  .qd-back-link:hover{ color: var(--accent-soft); }
+
+  .qd-hero{ text-align:center; padding-bottom: 2.2rem; }
+  .qd-kicker{ color: var(--accent-soft); letter-spacing:.08em; text-transform:uppercase; font-size: calc(.8rem * var(--site-scale-general, 1)); font-weight:700; margin-bottom:.8rem; }
+  .qd-ar{ font-family: var(--font-display); color: var(--text); line-height:1.25; font-size: calc(2.8rem * var(--site-scale-ar, 1)); margin-bottom:.3rem; }
+  .qd-translit{ font-style: italic; color: var(--accent-soft); margin: 0 0 .15rem; font-size: calc(1.2rem * var(--site-scale-translit, 1)); }
+  .qd-en{ color: var(--text); margin: 0 0 1rem; font-size: calc(clamp(1.6rem, 3.5vw, 2.1rem) * var(--site-scale-general, 1)); }
+  .qd-meta-row{ display:flex; gap: 1rem; justify-content:center; flex-wrap:wrap; align-items:center; }
+  .qd-pill{
+    font-size: calc(.76rem * var(--site-scale-general, 1)); font-weight:700; letter-spacing:.03em;
+    padding: .25rem .65rem; border-radius: 999px; text-transform:uppercase;
+  }
+  .qd-pill-makki{ background: rgba(76,163,96,.16); color: #3f9a57; }
+  [data-theme="night"] .qd-pill-makki, [data-theme="zaitoon"] .qd-pill-makki, [data-theme="cherry"] .qd-pill-makki{ background: rgba(100,210,130,.18); color: #7fe09a; }
+  .qd-pill-madani{ background: rgba(60,120,210,.14); color: #3c78d2; }
+  [data-theme="night"] .qd-pill-madani, [data-theme="zaitoon"] .qd-pill-madani, [data-theme="cherry"] .qd-pill-madani{ background: rgba(110,160,230,.2); color: #9fc2f2; }
+  .qd-meta-chip{ font-size: calc(.85rem * var(--site-scale-general, 1)); color: var(--text-muted); }
+  .qd-meta-chip b{ color: var(--text); }
+
+  .qd-overview{
+    max-width: 640px; margin: 1.4rem auto 0; font-size: calc(1.05rem * var(--site-scale-general, 1));
+    font-style: italic; color: var(--text);
+  }
+
+  .qd-block{ padding: 2rem 0; border-top: 1px solid var(--border); }
+  .qd-block h2{ font-size: calc(clamp(1.2rem, 2.6vw, 1.5rem) * var(--site-scale-general, 1)); color: var(--text); margin-bottom: .8rem; }
+  .qd-block p{ font-size: calc(.98rem * var(--site-scale-general, 1)); }
+
+  .qd-themes{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem; }
+  .qd-themes li{
+    padding: .6rem .9rem; border-radius: var(--radius); background: var(--surface);
+    border: 1px solid var(--border); font-size: calc(.95rem * var(--site-scale-general, 1));
+  }
+  .qd-themes li::before{ content:"◆ "; color: var(--accent-soft); }
+
+  .qd-keywords{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .qd-keyword{
+    padding:.4rem 1rem; border-radius: 999px; background: var(--accent); color:#1a1406;
+    font-weight:700; font-size: calc(.82rem * var(--site-scale-general, 1));
+  }
+
+  .qd-hook{
+    padding: 1.1rem 1.4rem; border-radius: var(--radius); background: var(--surface);
+    border: 1px solid var(--border); font-style: italic; color: var(--text); text-align:center;
+    font-size: calc(1.05rem * var(--site-scale-general, 1));
+  }
+
+  .qd-note{
+    margin-top: 1.2rem; padding: .9rem 1.1rem; border-radius: var(--radius);
+    background: var(--bg-alt); border: 1px dashed var(--border);
+    font-size: calc(.85rem * var(--site-scale-general, 1)); color: var(--text-muted);
+  }
+  .qd-note b{ color: var(--text); }
+
+  .qd-related{ display:flex; gap:.7rem; flex-wrap:wrap; }
+  .qd-related a{
+    padding: .6rem 1rem; border-radius: var(--radius); background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); text-decoration:none; font-size: calc(.9rem * var(--site-scale-general, 1));
+    transition: border-color var(--speed);
+  }
+  .qd-related a:hover{ border-color: var(--accent); color: var(--accent-soft); }
+
+  .qd-stub-card{
+    margin: 1.5rem 0 3rem; padding: 1.6rem; border-radius: var(--radius);
+    background: var(--surface); border: 1px dashed var(--border); text-align:center;
+  }
+  .qd-stub-card p{ font-size: calc(.95rem * var(--site-scale-general, 1)); margin: .3rem 0 0; }
+
+  .qd-not-found{ text-align:center; padding: 3rem 0; }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html" aria-label="Zainabia.Online — home">
+      <img class="brand-mark" src="../assets/logo-mark.png" alt="Zainabia.Online" width="48" height="48">
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="../index.html#resources">Resources</a>
+      <a href="../index.html#duas">Duas &amp; Ziarat</a>
+      <a href="../index.html#events">Events</a>
+      <a href="../index.html#community">Community</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="aa-wrap">
+        <button class="aa-toggle" id="aa-toggle" type="button" aria-label="Reading preferences" aria-haspopup="true" aria-expanded="false" aria-controls="aa-panel">Aa</button>
+        <div class="aa-panel" id="aa-panel" hidden></div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav-mobile">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="main-nav-mobile" class="mobile-nav" aria-label="Mobile">
+        <a href="../index.html">← Back to Zainabia.Online</a>
+        <a href="../index.html#resources">Resources</a>
+        <a href="../index.html#duas">Duas &amp; Ziarat</a>
+        <a href="../index.html#events">Events</a>
+        <a href="../index.html#community">Community</a>
+        <a href="../index.html#contact">Contact</a>
+        <div class="mobile-theme">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-haspopup="true" aria-expanded="false" title="Change theme">
+            <span class="theme-dot" aria-hidden="true"></span>
+            <span class="theme-label">Theme</span>
+          </button>
+          <div id="theme-menu" class="theme-menu" hidden>
+            <button class="theme-swatch theme-swatch-white" data-theme-choice="white" title="White — Saffron" aria-label="White — Saffron theme"></button>
+            <button class="theme-swatch theme-swatch-zaitoon" data-theme-choice="zaitoon" title="Zaitoon — Green &amp; Gold" aria-label="Zaitoon — Green and Gold theme"></button>
+            <button class="theme-swatch theme-swatch-night" data-theme-choice="night" title="Night — Midnight" aria-label="Night — Midnight theme"></button>
+            <button class="theme-swatch theme-swatch-cherry" data-theme-choice="cherry" title="Cherry — Maroon &amp; Gold" aria-label="Cherry — Maroon and Gold theme"></button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="qd-page" id="qd-page">
+    <a class="qd-back-link" href="quran-chapters.html#directory">← Back to Chapter Directory</a>
+
+    <div id="qd-content"><!-- rendered by js/quran-chapters.js --></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>Dedicated to the memory of <strong>Sayeda Zainab (SA)</strong>, in the path of <strong>Imam-e-Zamana (AJ)</strong> — may this humble effort be accepted.</p>
+    <p class="footer-fateha">Please recite Surah Fateha for <strong>Syed Ali Mohammed ibn Syed Ahsan</strong> and <strong>all our Marhumeen</strong>.<br>Through the honour and salutation of <strong>Prophet Muhammad ﷺ and his purified family (ع)</strong>, may <strong>Allah</strong> grant them Maghfirah and elevate their ranks, Insha’Allah.</p>
+    <p class="footer-year">&copy; <span id="year"></span> Zainabia.Online</p>
+    <p class="footer-disclaimer">Disclaimer: This content is provided for educational purposes only and may contain unintentional errors, omissions, or inaccuracies. Readers are encouraged to verify religious matters with a qualified scholar or their Marja’. Any <a href="mailto:hello@zainabia.online">corrections, feedback, or suggestions</a> for improvement are sincerely welcomed and appreciated.</p>
+  </div>
+</footer>
+
+<script src="../js/theme.js?v=20261126e"></script>
+<script src="../js/main.js?v=20261126e"></script>
+<script src="../js/display-controls.js?v=20261126e"></script>
+<script src="js/quran-chapters-data.js"></script>
+<script src="js/quran-chapters.js"></script>
+</body>
+</html>
