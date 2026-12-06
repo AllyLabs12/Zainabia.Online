@@ -35,6 +35,9 @@
   .adp-submit:hover{ background: var(--accent-soft); }
   .adp-submit:disabled{ opacity:.6; cursor:default; }
   .adp-error{ color:#e4625a; font-size:.85rem; margin-top:.8rem; text-align:center; }
+  .adp-success-text{ color: var(--accent-soft); font-size:.85rem; margin-top:.8rem; text-align:center; line-height:1.5; }
+  .adp-link-btn{ display:block; width:100%; text-align:center; background:none; border:none; color: var(--text-muted); font-family: var(--font-body); font-size:.82rem; font-weight:600; cursor:pointer; margin-top:.9rem; text-decoration: underline; text-underline-offset:2px; }
+  .adp-link-btn:hover{ color: var(--accent-soft); }
   .adp-hint{ color: var(--text-muted); font-size:.78rem; margin-top:1.2rem; line-height:1.5; }
   .adp-back{ display:inline-block; margin-top: 2rem; font-size:.85rem; color: var(--text-muted); border-bottom:1px solid var(--border); padding-bottom:.15rem; }
   .adp-back:hover{ color: var(--accent-soft); }
@@ -104,8 +107,21 @@
           </div>
           <button type="submit" class="adp-submit" id="adp-login-submit">Sign in</button>
           <p id="adp-login-error" class="adp-error" hidden></p>
+          <button type="button" class="adp-link-btn" id="adp-forgot-link">Forgot password?</button>
         </form>
-        <p class="adp-hint">Accounts for this portal are created directly in the project's Supabase dashboard (Authentication → Users) — there's no public sign-up here.</p>
+
+        <form id="adp-forgot-form" hidden>
+          <div class="adp-field">
+            <label class="adp-label" for="adp-forgot-email">Email</label>
+            <input class="adp-input" type="email" id="adp-forgot-email" required autocomplete="username">
+          </div>
+          <button type="submit" class="adp-submit" id="adp-forgot-submit">Send reset link</button>
+          <p id="adp-forgot-error" class="adp-error" hidden></p>
+          <p id="adp-forgot-success" class="adp-success-text" hidden></p>
+          <button type="button" class="adp-link-btn" id="adp-back-to-login">← Back to sign in</button>
+        </form>
+
+        <p class="adp-hint">New moderator accounts come from an invite link, not public sign-up.</p>
       </div>
 
       <a class="adp-back" href="../index.html">← Back to Zainabia.Online</a>
@@ -119,7 +135,10 @@
       <img src="../assets/logo-mark.png" alt="">
       <span>Zainabia.Online — Admin</span>
     </div>
-    <button type="button" class="adp-signout" id="adp-signout">Sign out</button>
+    <div style="display:flex; gap:.6rem;">
+      <button type="button" class="adp-signout" id="adp-change-password-open">Change password</button>
+      <button type="button" class="adp-signout" id="adp-signout">Sign out</button>
+    </div>
   </div>
   <main class="adp-dash">
     <div class="adp-tabs" id="adp-tabs">
@@ -155,6 +174,28 @@
       <div id="adp-invites-list"></div>
     </div>
   </main>
+</div>
+
+<div class="fb-overlay" id="adp-password-overlay" hidden>
+  <div class="fb-modal" role="dialog" aria-modal="true" aria-labelledby="adp-password-title">
+    <div class="fb-modal-head">
+      <h3 id="adp-password-title">Change password</h3>
+      <button type="button" class="fb-modal-close" id="adp-password-close" aria-label="Close">✕</button>
+    </div>
+    <form id="adp-password-form">
+      <div class="adp-field">
+        <label class="adp-label" for="adp-new-password">New password</label>
+        <input class="adp-input fb-text-input" type="password" id="adp-new-password" required minlength="8" autocomplete="new-password">
+      </div>
+      <div class="adp-field">
+        <label class="adp-label" for="adp-new-password-confirm">Confirm new password</label>
+        <input class="adp-input fb-text-input" type="password" id="adp-new-password-confirm" required minlength="8" autocomplete="new-password">
+      </div>
+      <button type="submit" class="adp-submit" id="adp-password-submit">Save new password</button>
+      <p id="adp-password-error" class="adp-error" hidden></p>
+      <p id="adp-password-success" class="adp-success-text" hidden></p>
+    </form>
+  </div>
 </div>
 
 <script src="admin.js?v=20261206a"></script>

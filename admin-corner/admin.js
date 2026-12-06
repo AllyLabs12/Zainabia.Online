@@ -36,6 +36,21 @@
   const filtersEl = document.getElementById("adp-filters");
   const signoutBtn = document.getElementById("adp-signout");
 
+  const forgotLink = document.getElementById("adp-forgot-link");
+  const backToLoginLink = document.getElementById("adp-back-to-login");
+  const forgotForm = document.getElementById("adp-forgot-form");
+  const forgotError = document.getElementById("adp-forgot-error");
+  const forgotSuccess = document.getElementById("adp-forgot-success");
+  const forgotSubmit = document.getElementById("adp-forgot-submit");
+
+  const changePasswordOpenBtn = document.getElementById("adp-change-password-open");
+  const changePasswordCloseBtn = document.getElementById("adp-password-close");
+  const passwordOverlay = document.getElementById("adp-password-overlay");
+  const passwordForm = document.getElementById("adp-password-form");
+  const passwordError = document.getElementById("adp-password-error");
+  const passwordSuccess = document.getElementById("adp-password-success");
+  const passwordSubmit = document.getElementById("adp-password-submit");
+
   const tabsEl = document.getElementById("adp-tabs");
   const tabModeratorsBtn = document.getElementById("adp-tab-moderators");
   const feedbackViewEl = document.getElementById("adp-view-feedback");
@@ -71,6 +86,9 @@
   function showLogin(message) {
     dashView.hidden = true;
     loginView.hidden = false;
+    forgotForm.hidden = true;
+    loginForm.hidden = false;
+    loginError.hidden = true;
     if (message) {
       loginError.textContent = message;
       loginError.hidden = false;
@@ -507,6 +525,92 @@
   });
 
   signoutBtn.addEventListener("click", signOut);
+
+  // ---- Forgot password (not signed in) ----
+  forgotLink.addEventListener("click", () => {
+    loginForm.hidden = true;
+    forgotForm.hidden = false;
+  });
+  backToLoginLink.addEventListener("click", () => {
+    forgotForm.hidden = true;
+    loginForm.hidden = false;
+  });
+  forgotForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    forgotError.hidden = true;
+    forgotSuccess.hidden = true;
+    forgotSubmit.disabled = true;
+    const email = document.getElementById("adp-forgot-email").value.trim();
+    const redirectTo = `${location.origin}${location.pathname.replace(/index\.html$/, "")}reset-password.html`;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY },
+        body: JSON.stringify({ email }),
+      });
+      // Supabase returns 200 here whether or not the email exists, to avoid
+      // leaking which emails have accounts — so we show the same message either way.
+      if (!res.ok) throw new Error();
+      forgotSuccess.textContent = "If that email has an account here, a reset link is on its way.";
+      forgotSuccess.hidden = false;
+    } catch {
+      forgotError.textContent = "Couldn't send that right now — please try again in a moment.";
+      forgotError.hidden = false;
+    } finally {
+      forgotSubmit.disabled = false;
+    }
+  });
+
+  // ---- Change password (signed in) ----
+  changePasswordOpenBtn.addEventListener("click", () => {
+    passwordForm.reset();
+    passwordError.hidden = true;
+    passwordSuccess.hidden = true;
+    passwordOverlay.hidden = false;
+  });
+  changePasswordCloseBtn.addEventListener("click", () => {
+    passwordOverlay.hidden = true;
+  });
+  passwordOverlay.addEventListener("click", (e) => {
+    if (e.target === passwordOverlay) passwordOverlay.hidden = true;
+  });
+  passwordForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    passwordError.hidden = true;
+    passwordSuccess.hidden = true;
+
+    const newPassword = document.getElementById("adp-new-password").value;
+    const confirmPassword = document.getElementById("adp-new-password-confirm").value;
+    if (newPassword !== confirmPassword) {
+      passwordError.textContent = "Those passwords don't match.";
+      passwordError.hidden = false;
+      return;
+    }
+
+    passwordSubmit.disabled = true;
+    try {
+      const res = await apiFetch("/auth/v1/user", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: newPassword }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.msg || data.error_description || "Couldn't update your password.");
+      }
+      passwordSuccess.textContent = "Password updated.";
+      passwordSuccess.hidden = false;
+      passwordForm.reset();
+      setTimeout(() => {
+        passwordOverlay.hidden = true;
+      }, 1200);
+    } catch (err) {
+      passwordError.textContent = err.message;
+      passwordError.hidden = false;
+    } finally {
+      passwordSubmit.disabled = false;
+    }
+  });
 
   // Boot: if a session is already stored, verify it and the account's
   // approval status before showing the dashboard.
