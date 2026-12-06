@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Qur'an Quizzes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Test your knowledge of the 114 Surahs through quizzes and challenges — Makki or Madani, Guess the Surah, Match the Theme, Chapter Order, and Quick Fire Quiz.">
+<title>Learn Through Quizzes — Know Your Qur'an | Zainabia.Online</title>
+<link rel="icon" type="image/png" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=20261206g">
+<style>
+  /* ---- Learn Through Quizzes — scoped styles (prefixed .qz-) ---- */
+  .qz-page{ max-width: 760px; margin: 0 auto; padding: 0 1.5rem; }
+
+  .qz-cover{ padding: 3rem 0 2rem; text-align:center; }
+  .qz-back-link{ display:inline-flex; align-items:center; gap:.4rem; font-size: calc(.85rem * var(--site-scale-general, 1)); color: var(--text-muted); margin-bottom: 1.5rem; }
+  .qz-back-link:hover{ color: var(--accent-soft); }
+  .qz-kicker{ color: var(--accent-soft); letter-spacing:.08em; text-transform:uppercase; font-size: calc(.8rem * var(--site-scale-general, 1)); font-weight:700; margin-bottom:.8rem; }
+  .qz-cover h1{ font-size: calc(clamp(2rem, 4.5vw, 3rem) * var(--site-scale-general, 1)); color: var(--text); margin-bottom:.5em; }
+  .qz-cover .lede{ font-size: calc(1.05rem * var(--site-scale-general, 1)); }
+
+  .qz-tabs{ display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; margin-bottom: 2rem; }
+  .qz-tab{
+    padding:.55rem 1.05rem; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-family: var(--font-body); font-weight:600;
+    cursor:pointer; font-size: calc(.85rem * var(--site-scale-general, 1));
+  }
+  .qz-tab.is-active{ background: var(--accent); color:#1a1406; border-color: var(--accent); }
+
+  .qz-panel{ display:none; }
+  .qz-panel.is-active{ display:block; }
+
+  .qz-stage{
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.8rem; text-align:center;
+  }
+  .qz-stage h2{ font-size: calc(1.2rem * var(--site-scale-general, 1)); color: var(--text); margin: 0 0 .5rem; }
+  .qz-stage .qz-instructions{ font-size: calc(.88rem * var(--site-scale-general, 1)); color: var(--text-muted); margin: 0 0 1.4rem; }
+
+  .qz-prompt-ar{ font-family: var(--font-display); font-size: calc(2.2rem * var(--site-scale-ar, 1)); color: var(--text); margin-bottom:.3rem; }
+  .qz-prompt-en{ font-size: calc(1.1rem * var(--site-scale-general, 1)); color: var(--text-muted); margin-bottom: 1.4rem; }
+  .qz-prompt-clue{ font-size: calc(1rem * var(--site-scale-general, 1)); color: var(--text); margin-bottom: .8rem; min-height: 1.4em; }
+
+  .qz-options{ display:grid; gap:.6rem; grid-template-columns: 1fr 1fr; margin-bottom: 1.2rem; }
+  @media (max-width: 480px){ .qz-options{ grid-template-columns: 1fr; } }
+  .qz-opt{
+    padding:.7rem 1rem; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--bg-alt); color: var(--text); font-family: var(--font-body); font-weight:600;
+    cursor:pointer; font-size: calc(.92rem * var(--site-scale-general, 1)); transition: border-color var(--speed);
+  }
+  .qz-opt:hover{ border-color: var(--accent); }
+  .qz-opt.is-correct{ background: rgba(76,163,96,.22); border-color: #3f9a57; }
+  .qz-opt.is-wrong{ background: rgba(210,70,70,.18); border-color: #d24646; }
+
+  .qz-order-list{ list-style:none; margin: 0 0 1.2rem; padding:0; display:flex; flex-direction:column; gap:.5rem; }
+  .qz-order-item{
+    padding:.65rem 1rem; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--bg-alt); color: var(--text); font-weight:600; cursor:pointer; text-align:left;
+    font-size: calc(.92rem * var(--site-scale-general, 1)); display:flex; justify-content:space-between; gap:.6rem;
+  }
+  .qz-order-item.is-placed{ background: rgba(76,163,96,.18); border-color:#3f9a57; cursor:default; }
+  .qz-order-pos{ color: var(--accent-soft); font-weight:700; }
+
+  .qz-controls-row{ display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+  .qz-btn{
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding:.6rem 1.1rem; border-radius: 999px; font-weight:600; cursor:pointer;
+    font-family: var(--font-body); font-size: calc(.88rem * var(--site-scale-general, 1));
+  }
+  .qz-btn:hover{ border-color: var(--accent); color: var(--accent-soft); }
+
+  .qz-status-row{ display:flex; gap:1.2rem; justify-content:center; margin-top:1.2rem; color: var(--text-muted); font-size: calc(.85rem * var(--site-scale-general, 1)); }
+  .qz-status-row b{ color: var(--text); }
+  .qz-feedback{ min-height: 1.4em; font-weight:700; font-size: calc(.95rem * var(--site-scale-general, 1)); margin: .6rem 0; }
+  .qz-feedback.is-correct{ color:#3f9a57; }
+  .qz-feedback.is-wrong{ color:#d24646; }
+
+  .qz-coverage-note{ margin-top: 1.4rem; font-size: calc(.78rem * var(--site-scale-general, 1)); color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html" aria-label="Zainabia.Online — home">
+      <img class="brand-mark" src="../assets/logo-mark.png" alt="Zainabia.Online" width="48" height="48">
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="../index.html#resources">Resources</a>
+      <a href="../index.html#duas">Duas &amp; Ziarat</a>
+      <a href="../index.html#events">Events</a>
+      <a href="../index.html#community">Community</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="aa-wrap">
+        <button class="aa-toggle" id="aa-toggle" type="button" aria-label="Reading preferences" aria-haspopup="true" aria-expanded="false" aria-controls="aa-panel">Aa</button>
+        <div class="aa-panel" id="aa-panel" hidden></div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav-mobile">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="main-nav-mobile" class="mobile-nav" aria-label="Mobile">
+        <a href="../index.html">← Back to Zainabia.Online</a>
+        <a href="../index.html#resources">Resources</a>
+        <a href="../index.html#duas">Duas &amp; Ziarat</a>
+        <a href="../index.html#events">Events</a>
+        <a href="../index.html#community">Community</a>
+        <a href="../index.html#contact">Contact</a>
+        <div class="mobile-theme">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-haspopup="true" aria-expanded="false" title="Change theme">
+            <span class="theme-dot" aria-hidden="true"></span>
+            <span class="theme-label">Theme</span>
+          </button>
+          <div id="theme-menu" class="theme-menu" hidden>
+            <button class="theme-swatch theme-swatch-white" data-theme-choice="white" title="White — Saffron" aria-label="White — Saffron theme"></button>
+            <button class="theme-swatch theme-swatch-zaitoon" data-theme-choice="zaitoon" title="Zaitoon — Green &amp; Gold" aria-label="Zaitoon — Green and Gold theme"></button>
+            <button class="theme-swatch theme-swatch-night" data-theme-choice="night" title="Night — Midnight" aria-label="Night — Midnight theme"></button>
+            <button class="theme-swatch theme-swatch-cherry" data-theme-choice="cherry" title="Cherry — Maroon &amp; Gold" aria-label="Cherry — Maroon and Gold theme"></button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="qz-page">
+    <section class="qz-cover">
+      <a class="qz-back-link" href="quran-chapters.html">← Back to Qur'an Chapters</a>
+      <p class="qz-kicker">Resources · Know Your Qur'an</p>
+      <h1>Learn Through Quizzes</h1>
+      <p class="lede">Test your knowledge through quizzes and challenges. Quizzes draw on the chapters already written up — they grow richer as more are added.</p>
+    </section>
+
+    <div class="qz-tabs" id="qz-tabs" role="tablist" aria-label="Quizzes">
+      <button class="qz-tab" data-quiz="makki">Makki or Madani?</button>
+      <button class="qz-tab" data-quiz="guess">Guess the Surah</button>
+      <button class="qz-tab" data-quiz="match">Match the Theme</button>
+      <button class="qz-tab" data-quiz="order">Chapter Order</button>
+      <button class="qz-tab" data-quiz="numname">Name ↔ Number</button>
+      <button class="qz-tab" data-quiz="quickfire">Quick Fire Quiz</button>
+    </div>
+
+    <section class="qz-panel" id="qz-panel-makki" data-quiz-panel="makki">
+      <div class="qz-stage">
+        <h2>Makki or Madani?</h2>
+        <p class="qz-instructions">Was this Surah revealed in Makkah or Madinah?</p>
+        <div class="qz-prompt-ar" id="qz-makki-ar"></div>
+        <div class="qz-prompt-en" id="qz-makki-en"></div>
+        <div class="qz-options" id="qz-makki-options"></div>
+        <p class="qz-feedback" id="qz-makki-feedback"></p>
+        <div class="qz-status-row">
+          <span>Score: <b id="qz-makki-score">0</b> / <b id="qz-makki-total">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="qz-panel" id="qz-panel-guess" data-quiz-panel="guess">
+      <div class="qz-stage">
+        <h2>Guess the Surah</h2>
+        <p class="qz-instructions">A new clue appears each time you guess wrong or ask for another.</p>
+        <p class="qz-prompt-clue" id="qz-guess-clue"></p>
+        <div class="qz-options" id="qz-guess-options"></div>
+        <p class="qz-feedback" id="qz-guess-feedback"></p>
+        <div class="qz-controls-row">
+          <button class="qz-btn" id="qz-guess-next-clue" type="button">Another clue</button>
+          <button class="qz-btn" id="qz-guess-skip" type="button">Skip →</button>
+        </div>
+        <div class="qz-status-row">
+          <span>Score: <b id="qz-guess-score">0</b> / <b id="qz-guess-total">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="qz-panel" id="qz-panel-match" data-quiz-panel="match">
+      <div class="qz-stage">
+        <h2>Match the Theme</h2>
+        <p class="qz-instructions">Which Surah carries this theme?</p>
+        <p class="qz-prompt-clue" id="qz-match-theme"></p>
+        <div class="qz-options" id="qz-match-options"></div>
+        <p class="qz-feedback" id="qz-match-feedback"></p>
+        <div class="qz-status-row">
+          <span>Score: <b id="qz-match-score">0</b> / <b id="qz-match-total">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="qz-panel" id="qz-panel-order" data-quiz-panel="order">
+      <div class="qz-stage">
+        <h2>Chapter Order Challenge</h2>
+        <p class="qz-instructions">Click the Surahs in their correct Qur'anic order, starting from the lowest number.</p>
+        <ul class="qz-order-list" id="qz-order-pool"></ul>
+        <p class="qz-feedback" id="qz-order-feedback"></p>
+        <div class="qz-controls-row">
+          <button class="qz-btn" id="qz-order-new" type="button">New round</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="qz-panel" id="qz-panel-numname" data-quiz-panel="numname">
+      <div class="qz-stage">
+        <h2>Name ↔ Number</h2>
+        <p class="qz-instructions">Match the Surah's Romanized name to its chapter number — in either direction.</p>
+        <p class="qz-prompt-clue" id="qz-numname-question"></p>
+        <div class="qz-options" id="qz-numname-options"></div>
+        <p class="qz-feedback" id="qz-numname-feedback"></p>
+        <div class="qz-status-row">
+          <span>Score: <b id="qz-numname-score">0</b> / <b id="qz-numname-total">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="qz-panel" id="qz-panel-quickfire" data-quiz-panel="quickfire">
+      <div class="qz-stage">
+        <h2>Quick Fire Quiz</h2>
+        <p class="qz-instructions">Makki or Madani? Main theme? Number of verses? English name? Answer as many as you can.</p>
+        <p class="qz-prompt-clue" id="qz-qf-question"></p>
+        <div class="qz-options" id="qz-qf-options"></div>
+        <p class="qz-feedback" id="qz-qf-feedback"></p>
+        <div class="qz-status-row">
+          <span>Score: <b id="qz-qf-score">0</b> / <b id="qz-qf-total">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <p class="qz-coverage-note" id="qz-coverage-note"></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>Dedicated to the memory of <strong>Sayeda Zainab (SA)</strong>, in the path of <strong>Imam-e-Zamana (AJ)</strong> — may this humble effort be accepted.</p>
+    <p class="footer-fateha">Please recite Surah Fateha for <strong>Syed Ali Mohammed ibn Syed Ahsan</strong> and <strong>all our Marhumeen</strong>.<br>Through the honour and salutation of <strong>Prophet Muhammad ﷺ and his purified family (ع)</strong>, may <strong>Allah</strong> grant them Maghfirah and elevate their ranks, Insha’Allah.</p>
+    <p class="footer-year">&copy; <span id="year"></span> Zainabia.Online</p>
+    <p class="footer-disclaimer">Disclaimer: This content is provided for educational purposes only and may contain unintentional errors, omissions, or inaccuracies. Readers are encouraged to verify religious matters with a qualified scholar or their Marja’. Any <a href="mailto:hello@zainabia.online">corrections, feedback, or suggestions</a> for improvement are sincerely welcomed and appreciated.</p>
+  </div>
+</footer>
+
+<script src="../js/theme.js?v=20261126e"></script>
+<script src="../js/main.js?v=20261126e"></script>
+<script src="../js/display-controls.js?v=20261126e"></script>
+<script src="../js/feedback-widget.js?v=20261206c"></script>
+<script src="js/quran-chapters-data.js"></script>
+<script src="js/quran-chapters.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /**
  * Know Your Qur'an — Qur'an Chapters.
  * Shared rendering logic for all four pages (directory, individual chapter,
- * explore-by-topic, games). Each init function checks for its own page's
+ * explore-by-topic, quizzes). Each init function checks for its own page's
  * root element before doing anything, so one file can be included
  * everywhere, same pattern as asma-ul-husna.js.
  *
@@ -293,35 +293,35 @@
   }
 
   /* ================================================================== */
-  /* Games page (resources/quran-games.html)                              */
+  /* Quizzes page (resources/quran-quizzes.html)                           */
   /* ================================================================== */
-  function initGames() {
-    const tabs = document.getElementById("qg-tabs");
+  function initQuizzes() {
+    const tabs = document.getElementById("qz-tabs");
     if (!tabs) return;
 
-    const coverageNote = document.getElementById("qg-coverage-note");
+    const coverageNote = document.getElementById("qz-coverage-note");
     if (coverageNote) {
-      coverageNote.textContent = REAL.length + " of " + DATA.length + " chapters have full study content so far — games that depend on themes and clues will have more variety as that grows.";
+      coverageNote.textContent = REAL.length + " of " + DATA.length + " chapters have full study content so far — quizzes that depend on themes and clues will have more variety as that grows.";
     }
 
-    function switchTo(game) {
-      tabs.querySelectorAll(".qg-tab").forEach((t) => t.classList.toggle("is-active", t.getAttribute("data-game") === game));
-      document.querySelectorAll(".qg-panel").forEach((p) => p.classList.toggle("is-active", p.getAttribute("data-game-panel") === game));
+    function switchTo(quiz) {
+      tabs.querySelectorAll(".qz-tab").forEach((t) => t.classList.toggle("is-active", t.getAttribute("data-quiz") === quiz));
+      document.querySelectorAll(".qz-panel").forEach((p) => p.classList.toggle("is-active", p.getAttribute("data-quiz-panel") === quiz));
     }
     tabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".qg-tab");
+      const btn = e.target.closest(".qz-tab");
       if (!btn) return;
-      switchTo(btn.getAttribute("data-game"));
+      switchTo(btn.getAttribute("data-quiz"));
     });
 
     /* ---- Makki or Madani? (works across all 114 names) ---- */
-    (function makkiGame() {
-      const arEl = document.getElementById("qg-makki-ar");
-      const enEl = document.getElementById("qg-makki-en");
-      const optsEl = document.getElementById("qg-makki-options");
-      const feedbackEl = document.getElementById("qg-makki-feedback");
-      const scoreEl = document.getElementById("qg-makki-score");
-      const totalEl = document.getElementById("qg-makki-total");
+    (function makkiQuiz() {
+      const arEl = document.getElementById("qz-makki-ar");
+      const enEl = document.getElementById("qz-makki-en");
+      const optsEl = document.getElementById("qz-makki-options");
+      const feedbackEl = document.getElementById("qz-makki-feedback");
+      const scoreEl = document.getElementById("qz-makki-score");
+      const totalEl = document.getElementById("qz-makki-total");
       if (!arEl) return;
       let score = 0, total = 0, current = null;
 
@@ -330,18 +330,18 @@
         arEl.textContent = current.ar;
         enEl.textContent = current.translit;
         feedbackEl.textContent = "";
-        feedbackEl.className = "qg-feedback";
+        feedbackEl.className = "qz-feedback";
         optsEl.innerHTML = ["makki", "madani"].map((c) =>
-          '<button class="qg-opt" data-choice="' + c + '" type="button">' + pillLabel(c) + "</button>"
+          '<button class="qz-opt" data-choice="' + c + '" type="button">' + pillLabel(c) + "</button>"
         ).join("");
       }
       optsEl.addEventListener("click", (e) => {
-        const btn = e.target.closest(".qg-opt");
+        const btn = e.target.closest(".qz-opt");
         if (!btn || !current) return;
         total++;
         const correct = btn.getAttribute("data-choice") === current.classification;
-        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — " + current.translit + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qz-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — " + current.translit + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 900);
@@ -350,14 +350,14 @@
     })();
 
     /* ---- Guess the Surah (clue-based; needs written-up chapters) ---- */
-    (function guessGame() {
-      const clueEl = document.getElementById("qg-guess-clue");
-      const optsEl = document.getElementById("qg-guess-options");
-      const feedbackEl = document.getElementById("qg-guess-feedback");
-      const nextClueBtn = document.getElementById("qg-guess-next-clue");
-      const skipBtn = document.getElementById("qg-guess-skip");
-      const scoreEl = document.getElementById("qg-guess-score");
-      const totalEl = document.getElementById("qg-guess-total");
+    (function guessQuiz() {
+      const clueEl = document.getElementById("qz-guess-clue");
+      const optsEl = document.getElementById("qz-guess-options");
+      const feedbackEl = document.getElementById("qz-guess-feedback");
+      const nextClueBtn = document.getElementById("qz-guess-next-clue");
+      const skipBtn = document.getElementById("qz-guess-skip");
+      const scoreEl = document.getElementById("qz-guess-score");
+      const totalEl = document.getElementById("qz-guess-total");
       if (!clueEl) return;
 
       const pool = REAL.filter((d) => (d.clues || []).length);
@@ -368,7 +368,7 @@
         const distractors = sample(distractorPool, 3);
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
+          '<button class="qz-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
         ).join("");
       }
       function next() {
@@ -381,16 +381,16 @@
         clueIndex = 0;
         clueEl.textContent = current.clues[0];
         feedbackEl.textContent = "";
-        feedbackEl.className = "qg-feedback";
+        feedbackEl.className = "qz-feedback";
         renderOptions();
       }
       optsEl.addEventListener("click", (e) => {
-        const btn = e.target.closest(".qg-opt");
+        const btn = e.target.closest(".qz-opt");
         if (!btn || !current) return;
         total++;
         const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
-        if (correct) { score++; feedbackEl.textContent = "Correct — it was " + current.translit + "!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — it was " + current.translit + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        if (correct) { score++; feedbackEl.textContent = "Correct — it was " + current.translit + "!"; feedbackEl.className = "qz-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — it was " + current.translit + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 1100);
@@ -405,12 +405,12 @@
     })();
 
     /* ---- Match the Theme (needs written-up chapters) ---- */
-    (function matchGame() {
-      const themeEl = document.getElementById("qg-match-theme");
-      const optsEl = document.getElementById("qg-match-options");
-      const feedbackEl = document.getElementById("qg-match-feedback");
-      const scoreEl = document.getElementById("qg-match-score");
-      const totalEl = document.getElementById("qg-match-total");
+    (function matchQuiz() {
+      const themeEl = document.getElementById("qz-match-theme");
+      const optsEl = document.getElementById("qz-match-options");
+      const feedbackEl = document.getElementById("qz-match-feedback");
+      const scoreEl = document.getElementById("qz-match-score");
+      const totalEl = document.getElementById("qz-match-total");
       if (!themeEl) return;
 
       const pool = REAL.filter((d) => (d.themes || []).length);
@@ -418,7 +418,7 @@
 
       function next() {
         if (pool.length < 2) {
-          themeEl.textContent = "Need at least two written-up chapters for this game — check back once more are added.";
+          themeEl.textContent = "Need at least two written-up chapters for this quiz — check back once more are added.";
           optsEl.innerHTML = "";
           return;
         }
@@ -426,20 +426,20 @@
         currentTheme = current.themes[Math.floor(Math.random() * current.themes.length)];
         themeEl.textContent = "“" + currentTheme + "”";
         feedbackEl.textContent = "";
-        feedbackEl.className = "qg-feedback";
+        feedbackEl.className = "qz-feedback";
         const distractors = sample(pool.filter((d) => d.n !== current.n), Math.min(3, pool.length - 1));
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
+          '<button class="qz-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
         ).join("");
       }
       optsEl.addEventListener("click", (e) => {
-        const btn = e.target.closest(".qg-opt");
+        const btn = e.target.closest(".qz-opt");
         if (!btn || !current) return;
         total++;
         const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
-        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — that theme belongs to " + current.translit + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qz-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — that theme belongs to " + current.translit + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 1100);
@@ -448,10 +448,10 @@
     })();
 
     /* ---- Chapter Order Challenge (works across all 114 names) ---- */
-    (function orderGame() {
-      const poolEl = document.getElementById("qg-order-pool");
-      const feedbackEl = document.getElementById("qg-order-feedback");
-      const newRoundBtn = document.getElementById("qg-order-new");
+    (function orderQuiz() {
+      const poolEl = document.getElementById("qz-order-pool");
+      const feedbackEl = document.getElementById("qz-order-feedback");
+      const newRoundBtn = document.getElementById("qz-order-new");
       if (!poolEl) return;
 
       let round = [];
@@ -462,34 +462,34 @@
         round = shuffle(DATA.slice(start, start + 6));
         placedCount = 0;
         feedbackEl.textContent = "";
-        feedbackEl.className = "qg-feedback";
+        feedbackEl.className = "qz-feedback";
         poolEl.innerHTML = round.map((item) =>
-          '<li class="qg-order-item" data-n="' + item.n + '" tabindex="0">' +
+          '<li class="qz-order-item" data-n="' + item.n + '" tabindex="0">' +
             '<span>' + item.translit + "</span>" +
-            '<span class="qg-order-pos"></span>' +
+            '<span class="qz-order-pos"></span>' +
           "</li>"
         ).join("");
       }
 
       poolEl.addEventListener("click", (e) => {
-        const li = e.target.closest(".qg-order-item");
+        const li = e.target.closest(".qz-order-item");
         if (!li || li.classList.contains("is-placed")) return;
-        const remaining = round.filter((item) => !document.querySelector('.qg-order-item[data-n="' + item.n + '"].is-placed'));
+        const remaining = round.filter((item) => !document.querySelector('.qz-order-item[data-n="' + item.n + '"].is-placed'));
         const lowest = remaining.reduce((min, item) => (item.n < min.n ? item : min), remaining[0]);
         const clickedN = parseInt(li.getAttribute("data-n"), 10);
         if (clickedN === lowest.n) {
           placedCount++;
           li.classList.add("is-placed");
-          li.querySelector(".qg-order-pos").textContent = placedCount;
+          li.querySelector(".qz-order-pos").textContent = placedCount;
           feedbackEl.textContent = "";
           if (placedCount === round.length) {
             feedbackEl.textContent = "Round complete — well done!";
-            feedbackEl.className = "qg-feedback is-correct";
+            feedbackEl.className = "qz-feedback is-correct";
             setTimeout(newRound, 1500);
           }
         } else {
           feedbackEl.textContent = "Not yet — find the lowest-numbered Surah remaining first.";
-          feedbackEl.className = "qg-feedback is-wrong";
+          feedbackEl.className = "qz-feedback is-wrong";
         }
       });
       newRoundBtn.addEventListener("click", newRound);
@@ -497,19 +497,19 @@
     })();
 
     /* ---- Name ↔ Number (works across all 114 names) ---- */
-    (function numNameGame() {
-      const qEl = document.getElementById("qg-numname-question");
-      const optsEl = document.getElementById("qg-numname-options");
-      const feedbackEl = document.getElementById("qg-numname-feedback");
-      const scoreEl = document.getElementById("qg-numname-score");
-      const totalEl = document.getElementById("qg-numname-total");
+    (function numNameQuiz() {
+      const qEl = document.getElementById("qz-numname-question");
+      const optsEl = document.getElementById("qz-numname-options");
+      const feedbackEl = document.getElementById("qz-numname-feedback");
+      const scoreEl = document.getElementById("qz-numname-score");
+      const totalEl = document.getElementById("qz-numname-total");
       if (!qEl) return;
 
       let score = 0, total = 0, current = null, direction = null;
 
       function next() {
         feedbackEl.textContent = "";
-        feedbackEl.className = "qg-feedback";
+        feedbackEl.className = "qz-feedback";
         current = DATA[Math.floor(Math.random() * DATA.length)];
         direction = Math.random() < 0.5 ? "nameToNumber" : "numberToName";
         const distractors = sample(DATA.filter((d) => d.n !== current.n), 3);
@@ -518,28 +518,28 @@
           qEl.textContent = "Which chapter number is " + current.translit + "?";
           const options = shuffle([current].concat(distractors));
           optsEl.innerHTML = options.map((o) =>
-            '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.n + "</button>"
+            '<button class="qz-opt" data-n="' + o.n + '" type="button">' + o.n + "</button>"
           ).join("");
         } else {
           qEl.textContent = "Which Surah is chapter number " + current.n + "?";
           const options = shuffle([current].concat(distractors));
           optsEl.innerHTML = options.map((o) =>
-            '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
+            '<button class="qz-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
           ).join("");
         }
       }
       optsEl.addEventListener("click", (e) => {
-        const btn = e.target.closest(".qg-opt");
+        const btn = e.target.closest(".qz-opt");
         if (!btn || !current) return;
         total++;
         const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
-        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qz-feedback is-correct"; }
         else {
           const msg = direction === "nameToNumber"
             ? current.translit + " is chapter " + current.n + "."
             : "Chapter " + current.n + " is " + current.translit + ".";
           feedbackEl.textContent = "Not quite — " + msg;
-          feedbackEl.className = "qg-feedback is-wrong";
+          feedbackEl.className = "qz-feedback is-wrong";
         }
         scoreEl.textContent = score;
         totalEl.textContent = total;
@@ -549,12 +549,12 @@
     })();
 
     /* ---- Quick Fire Quiz (mixed question types) ---- */
-    (function quickFireGame() {
-      const qEl = document.getElementById("qg-qf-question");
-      const optsEl = document.getElementById("qg-qf-options");
-      const feedbackEl = document.getElementById("qg-qf-feedback");
-      const scoreEl = document.getElementById("qg-qf-score");
-      const totalEl = document.getElementById("qg-qf-total");
+    (function quickFireQuiz() {
+      const qEl = document.getElementById("qz-qf-question");
+      const optsEl = document.getElementById("qz-qf-options");
+      const feedbackEl = document.getElementById("qz-qf-feedback");
+      const scoreEl = document.getElementById("qz-qf-score");
+      const totalEl = document.getElementById("qz-qf-total");
       if (!qEl) return;
 
       const allThemes = REAL.flatMap((d) => d.themes || []);
@@ -564,7 +564,7 @@
 
       function next() {
         feedbackEl.textContent = "";
-        feedbackEl.className = "qg-feedback";
+        feedbackEl.className = "qz-feedback";
         const type = QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)];
         const item = (type === "theme" ? REAL : DATA)[Math.floor(Math.random() * (type === "theme" ? REAL.length : DATA.length))];
 
@@ -595,19 +595,19 @@
       function renderOptions(options, correctValue) {
         answerCheck = correctValue;
         optsEl.innerHTML = options.map((o, i) =>
-          '<button class="qg-opt" data-i="' + i + '" type="button">' + escapeHTML(String(o.label)) + "</button>"
+          '<button class="qz-opt" data-i="' + i + '" type="button">' + escapeHTML(String(o.label)) + "</button>"
         ).join("");
         optsEl._values = options.map((o) => o.value);
       }
 
       optsEl.addEventListener("click", (e) => {
-        const btn = e.target.closest(".qg-opt");
+        const btn = e.target.closest(".qz-opt");
         if (!btn) return;
         total++;
         const chosen = optsEl._values[parseInt(btn.getAttribute("data-i"), 10)];
         const correct = chosen === answerCheck;
-        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — try the next one."; feedbackEl.className = "qg-feedback is-wrong"; }
+        if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qz-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — try the next one."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 900);
@@ -622,6 +622,6 @@
     initDirectory();
     initChapterDetail();
     initThemes();
-    initGames();
+    initQuizzes();
   });
 })();

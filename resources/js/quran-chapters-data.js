@@ -1,7 +1,7 @@
 /* Know Your Qur'an — Qur'an Chapters
    Data for all 114 Surahs. PHASE 1: only Juz 1 (Surahs 1–2) is populated;
    every other Surah is a placeholder stub (isStub: true) so the directory,
-   filters, and games already show the full 114-chapter shape and scale
+   filters, and quizzes already show the full 114-chapter shape and scale
    automatically as content is added — just fill in a stub's fields and
    flip isStub to false.
 
@@ -23,7 +23,7 @@
                   tawheed, prophets, worship, morality, family, hereafter,
                   patience, justice
      related    — array of related Surah numbers
-     clues      — 3–4 short clues for the "Guess the Surah" game
+     clues      — 3–4 short clues for the "Guess the Surah" quiz
      shiaNote   — OPTIONAL: present only where the Twelver Shia (Ithna
                   Ashari) reading is meaningfully distinct from a generic
                   reading, so these specific entries are easy to find and
