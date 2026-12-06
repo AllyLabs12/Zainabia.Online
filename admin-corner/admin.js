@@ -1,15 +1,16 @@
 /**
- * Admin & Moderator portal — Supabase Auth email/password login, then a
- * feedback list/triage view.
+ * Admin & Moderator portal — Supabase Auth email/password login, a
+ * feedback list/triage view, and (for the super_admin account only) a
+ * Moderators tab to invite and manage moderator accounts.
  *
- * There's no "create account" flow here on purpose: admin/moderator
- * accounts are created directly in the Supabase dashboard
- * (Authentication → Users → Add user). Anyone who can sign in with a
- * valid account can read and update feedback status — the `feedback`
- * table's RLS grants that to any `authenticated` user. If you need
- * finer-grained roles (e.g. moderators who can't do something admins
- * can), that's a follow-up — right now "has an account" is the only
- * distinction.
+ * There's no public sign-up: new accounts only come from redeeming a
+ * single-use invite link generated here (see the `invites` table +
+ * accept-invite Edge Function), and every new account starts out
+ * `pending` — a super_admin has to approve it before it can read
+ * anything. The `feedback` table's RLS only grants read/update to a
+ * `profiles` row with status = 'approved', and only a super_admin can
+ * read/update other people's `profiles` rows or create invites — both
+ * enforced server-side, not just by this page hiding the tab.
  */
 (function () {
   const SUPABASE_URL = "https://tcieycmxsmfukmzzlryv.supabase.co";
@@ -24,6 +25,7 @@
   };
   const STATUS_LABELS = { new: "New", in_review: "In Review", resolved: "Resolved" };
   const STATUS_ORDER = ["new", "in_review", "resolved"];
+  const PROFILE_STATUS_LABELS = { pending: "Pending approval", approved: "Approved", rejected: "Rejected", revoked: "Revoked" };
 
   const loginView = document.getElementById("adp-login-view");
   const dashView = document.getElementById("adp-dash-view");
@@ -34,9 +36,21 @@
   const filtersEl = document.getElementById("adp-filters");
   const signoutBtn = document.getElementById("adp-signout");
 
+  const tabsEl = document.getElementById("adp-tabs");
+  const tabModeratorsBtn = document.getElementById("adp-tab-moderators");
+  const feedbackViewEl = document.getElementById("adp-view-feedback");
+  const moderatorsViewEl = document.getElementById("adp-view-moderators");
+  const newInviteBtn = document.getElementById("adp-new-invite");
+  const inviteResultEl = document.getElementById("adp-invite-result");
+  const profilesListEl = document.getElementById("adp-profiles-list");
+  const invitesListEl = document.getElementById("adp-invites-list");
+
   let session = loadSession();
   let activeFilter = "all";
   let items = [];
+  let myProfile = null;
+  let profiles = [];
+  let invites = [];
 
   function loadSession() {
     try {
@@ -124,6 +138,240 @@
     }
     return res;
   }
+
+  // Fetches the signed-in user's own `profiles` row (RLS lets everyone read
+  // their own row regardless of approval status) and shows/hides the
+  // Moderators tab based on role. Also catches the "account exists but
+  // isn't approved yet" case right after login.
+  async function loadMyProfileAndBoot() {
+    try {
+      const userRes = await apiFetch("/auth/v1/user", { headers: { Accept: "application/json" } });
+      if (!userRes.ok) throw new Error();
+      const user = await userRes.json();
+
+      const profRes = await apiFetch(`/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(user.id)}`, {
+        headers: { Accept: "application/json" },
+      });
+      if (!profRes.ok) throw new Error();
+      const rows = await profRes.json();
+      myProfile = rows[0] || null;
+
+      if (!myProfile || myProfile.status !== "approved") {
+        await signOut();
+        showLogin(
+          !myProfile
+            ? "Your account isn't set up for this portal yet."
+            : myProfile.status === "pending"
+            ? "Your account is still pending approval from an admin."
+            : "Your access to this portal has been removed."
+        );
+        return;
+      }
+
+      tabModeratorsBtn.hidden = myProfile.role !== "super_admin";
+      showDash();
+      switchTab("feedback");
+      loadFeedback();
+    } catch {
+      await signOut();
+      showLogin("Couldn't verify your account — please sign in again.");
+    }
+  }
+
+  function switchTab(tab) {
+    tabsEl.querySelectorAll(".adp-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tab));
+    feedbackViewEl.hidden = tab !== "feedback";
+    moderatorsViewEl.hidden = tab !== "moderators";
+    if (tab === "moderators" && myProfile && myProfile.role === "super_admin") {
+      loadProfiles();
+      loadInvites();
+    }
+  }
+
+  tabsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (!btn || btn.hidden) return;
+    switchTab(btn.dataset.tab);
+  });
+
+  // ---- Moderators: people (profiles) ----
+
+  async function loadProfiles() {
+    profilesListEl.innerHTML = '<p class="adp-loading">Loading…</p>';
+    try {
+      const res = await apiFetch("/rest/v1/profiles?select=*&order=created_at.asc", {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(`Failed to load (${res.status})`);
+      profiles = await res.json();
+      renderProfiles();
+    } catch (err) {
+      profilesListEl.innerHTML = `<p class="adp-empty">Couldn't load people: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  function renderProfiles() {
+    if (!profiles.length) {
+      profilesListEl.innerHTML = '<p class="adp-empty">No one yet.</p>';
+      return;
+    }
+    profilesListEl.innerHTML = profiles
+      .map((p) => {
+        const isSelf = myProfile && p.id === myProfile.id;
+        let actions = "";
+        if (p.role !== "super_admin") {
+          if (p.status === "pending") {
+            actions = `
+              <button type="button" class="adp-action-btn" data-approve="${p.id}">Approve</button>
+              <button type="button" class="adp-action-btn" data-reject="${p.id}">Reject</button>`;
+          } else if (p.status === "approved") {
+            actions = `<button type="button" class="adp-action-btn" data-revoke="${p.id}">Revoke access</button>`;
+          } else {
+            actions = `<button type="button" class="adp-action-btn" data-approve="${p.id}">Re-approve</button>`;
+          }
+        }
+        return `
+        <div class="adp-person">
+          <div>
+            <div class="adp-person-email">${escapeHtml(p.email)}${isSelf ? " (you)" : ""}</div>
+            <div class="adp-person-role">${p.role === "super_admin" ? "Super Admin" : "Moderator"} &middot; ${PROFILE_STATUS_LABELS[p.status] || p.status}</div>
+          </div>
+          <div class="adp-person-spacer"></div>
+          ${actions}
+        </div>`;
+      })
+      .join("");
+  }
+
+  profilesListEl.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const id = btn.dataset.approve || btn.dataset.reject || btn.dataset.revoke;
+    if (!id) return;
+    const status = btn.dataset.approve ? "approved" : btn.dataset.reject ? "rejected" : "revoked";
+
+    btn.disabled = true;
+    try {
+      const body = { status };
+      if (status === "approved") {
+        body.approved_by = myProfile.id;
+        body.approved_at = new Date().toISOString();
+      }
+      const res = await apiFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error();
+      await loadProfiles();
+    } catch {
+      btn.disabled = false;
+    }
+  });
+
+  // ---- Moderators: invite links ----
+
+  function inviteStatusLabel(inv) {
+    if (inv.used) return "Used";
+    if (inv.revoked) return "Revoked";
+    if (new Date(inv.expires_at).getTime() < Date.now()) return "Expired";
+    return "Active";
+  }
+
+  async function loadInvites() {
+    invitesListEl.innerHTML = '<p class="adp-loading">Loading…</p>';
+    try {
+      const res = await apiFetch("/rest/v1/invites?select=*&order=created_at.desc", {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(`Failed to load (${res.status})`);
+      invites = await res.json();
+      renderInvites();
+    } catch (err) {
+      invitesListEl.innerHTML = `<p class="adp-empty">Couldn't load invite links: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  function renderInvites() {
+    if (!invites.length) {
+      invitesListEl.innerHTML = '<p class="adp-empty">No invite links yet.</p>';
+      return;
+    }
+    invitesListEl.innerHTML = invites
+      .map((inv) => {
+        const status = inviteStatusLabel(inv);
+        const canRevoke = status === "Active";
+        return `
+        <div class="adp-person">
+          <div>
+            <div class="adp-person-email">${formatTime(inv.created_at)}</div>
+            <div class="adp-person-role">${status} &middot; expires ${formatTime(inv.expires_at)}</div>
+          </div>
+          <div class="adp-person-spacer"></div>
+          ${canRevoke ? `<button type="button" class="adp-action-btn" data-copy-token="${inv.token}">Copy link</button><button type="button" class="adp-action-btn" data-revoke-invite="${inv.token}">Revoke</button>` : ""}
+        </div>`;
+      })
+      .join("");
+  }
+
+  function inviteLinkFor(token) {
+    return `${location.origin}${location.pathname.replace(/index\.html$/, "")}join.html?token=${token}`;
+  }
+
+  async function createInvite() {
+    newInviteBtn.disabled = true;
+    try {
+      const res = await apiFetch("/rest/v1/invites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+        body: JSON.stringify({ created_by: myProfile.id }),
+      });
+      if (!res.ok) throw new Error();
+      const [invite] = await res.json();
+      const link = inviteLinkFor(invite.token);
+      inviteResultEl.hidden = false;
+      inviteResultEl.innerHTML = `
+        <p>Share this link — it can be used to create exactly one moderator account, and expires ${formatTime(invite.expires_at)}:</p>
+        <div class="adp-invite-link-row">
+          <input type="text" readonly value="${escapeHtml(link)}" id="adp-invite-link-input">
+          <button type="button" class="adp-copy-btn" id="adp-copy-invite-link">Copy</button>
+        </div>`;
+      document.getElementById("adp-copy-invite-link").addEventListener("click", () => {
+        navigator.clipboard.writeText(link).catch(() => {});
+      });
+      await loadInvites();
+    } catch {
+      inviteResultEl.hidden = false;
+      inviteResultEl.innerHTML = '<p class="adp-error">Couldn\'t generate an invite link — please try again.</p>';
+    } finally {
+      newInviteBtn.disabled = false;
+    }
+  }
+
+  newInviteBtn.addEventListener("click", createInvite);
+
+  invitesListEl.addEventListener("click", async (e) => {
+    const copyBtn = e.target.closest("[data-copy-token]");
+    if (copyBtn) {
+      navigator.clipboard.writeText(inviteLinkFor(copyBtn.dataset.copyToken)).catch(() => {});
+      return;
+    }
+    const revokeBtn = e.target.closest("[data-revoke-invite]");
+    if (revokeBtn) {
+      revokeBtn.disabled = true;
+      try {
+        const res = await apiFetch(`/rest/v1/invites?token=eq.${encodeURIComponent(revokeBtn.dataset.revokeInvite)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ revoked: true }),
+        });
+        if (!res.ok) throw new Error();
+        await loadInvites();
+      } catch {
+        revokeBtn.disabled = false;
+      }
+    }
+  });
 
   async function loadFeedback() {
     listEl.innerHTML = '<p class="adp-loading">Loading…</p>';
@@ -249,8 +497,7 @@
         document.getElementById("adp-email").value.trim(),
         document.getElementById("adp-password").value
       );
-      showDash();
-      loadFeedback();
+      await loadMyProfileAndBoot();
     } catch (err) {
       loginError.textContent = err.message || "Sign-in failed.";
       loginError.hidden = false;
@@ -261,11 +508,10 @@
 
   signoutBtn.addEventListener("click", signOut);
 
-  // Boot: if a session is already stored, go straight to the dashboard
-  // (apiFetch will bounce back to login if it turns out to be invalid).
+  // Boot: if a session is already stored, verify it and the account's
+  // approval status before showing the dashboard.
   if (session) {
-    showDash();
-    loadFeedback();
+    loadMyProfileAndBoot();
   } else {
     showLogin();
   }

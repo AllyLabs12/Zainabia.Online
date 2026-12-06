@@ -41,8 +41,23 @@
 
   /* ---- Dashboard view ---- */
   .adp-dash{ max-width: 920px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .adp-tabs{ display:flex; gap:.4rem; border-bottom:1px solid var(--border); margin-bottom:1.75rem; }
+  .adp-tab{ background:none; border:none; border-bottom:2px solid transparent; color: var(--text-muted); font-family: var(--font-body); font-size:.92rem; font-weight:600; padding:.3rem .2rem .8rem; margin-right:1.25rem; cursor:pointer; }
+  .adp-tab:hover{ color: var(--text); }
+  .adp-tab.is-active{ color: var(--text); border-bottom-color: var(--accent); }
   .adp-dash-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; }
   .adp-dash-head h1{ font-size: clamp(1.4rem, 3.5vw, 1.8rem); margin:0; }
+  .adp-submit-inline{ width:auto; padding:.65rem 1.1rem; font-size:.85rem; margin:0; }
+  .adp-subhead{ font-family: var(--font-display); font-size:1.1rem; margin: 2rem 0 1rem; color: var(--text); }
+  .adp-invite-result{ background: var(--surface); border:1px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-bottom: 1.5rem; }
+  .adp-invite-result p{ font-size:.85rem; color: var(--text-muted); margin-bottom:.6rem; }
+  .adp-invite-link-row{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .adp-invite-link-row input{ flex:1 1 260px; background: var(--bg-alt); color: var(--text); border:1px solid var(--border); border-radius:8px; padding:.5rem .7rem; font-size:.82rem; font-family: monospace; }
+  .adp-copy-btn{ background: var(--accent); color:#1a1406; border:none; border-radius:8px; padding:.5rem 1rem; font-weight:700; font-size:.82rem; cursor:pointer; font-family: var(--font-body); }
+  .adp-person{ display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding:.9rem 1.2rem; margin-bottom:.7rem; }
+  .adp-person-email{ font-weight:600; color: var(--text); font-size:.92rem; }
+  .adp-person-role{ font-size:.75rem; color: var(--text-muted); }
+  .adp-person-spacer{ flex:1 1 auto; }
   .adp-filters{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
   .adp-filter{ background: var(--bg-alt); border:1px solid var(--border); color: var(--text-muted); border-radius:999px; padding:.4rem .95rem; font-size:.82rem; font-weight:600; cursor:pointer; font-family: var(--font-body); }
   .adp-filter.is-active{ border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
@@ -107,16 +122,38 @@
     <button type="button" class="adp-signout" id="adp-signout">Sign out</button>
   </div>
   <main class="adp-dash">
-    <div class="adp-dash-head">
-      <h1>Feedback &amp; Reports</h1>
+    <div class="adp-tabs" id="adp-tabs">
+      <button type="button" class="adp-tab is-active" data-tab="feedback">Feedback</button>
+      <button type="button" class="adp-tab" data-tab="moderators" id="adp-tab-moderators" hidden>Moderators</button>
     </div>
-    <div class="adp-filters" id="adp-filters">
-      <button type="button" class="adp-filter is-active" data-filter="all">All</button>
-      <button type="button" class="adp-filter" data-filter="new">New</button>
-      <button type="button" class="adp-filter" data-filter="in_review">In Review</button>
-      <button type="button" class="adp-filter" data-filter="resolved">Resolved</button>
+
+    <div id="adp-view-feedback">
+      <div class="adp-dash-head">
+        <h1>Feedback &amp; Reports</h1>
+      </div>
+      <div class="adp-filters" id="adp-filters">
+        <button type="button" class="adp-filter is-active" data-filter="all">All</button>
+        <button type="button" class="adp-filter" data-filter="new">New</button>
+        <button type="button" class="adp-filter" data-filter="in_review">In Review</button>
+        <button type="button" class="adp-filter" data-filter="resolved">Resolved</button>
+      </div>
+      <div id="adp-list"></div>
     </div>
-    <div id="adp-list"></div>
+
+    <div id="adp-view-moderators" hidden>
+      <div class="adp-dash-head">
+        <h1>Moderators</h1>
+        <button type="button" class="adp-submit adp-submit-inline" id="adp-new-invite">+ Generate invite link</button>
+      </div>
+
+      <div id="adp-invite-result" class="adp-invite-result" hidden></div>
+
+      <h2 class="adp-subhead">People</h2>
+      <div id="adp-profiles-list"></div>
+
+      <h2 class="adp-subhead">Invite links</h2>
+      <div id="adp-invites-list"></div>
+    </div>
   </main>
 </div>
 
