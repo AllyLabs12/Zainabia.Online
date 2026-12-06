@@ -129,6 +129,32 @@
   </main>
 </div>
 
+<div id="adp-recovery-view" hidden>
+  <main>
+    <div class="adp-wrap">
+      <img class="adp-mark" src="../assets/logo-mark.png" alt="Zainabia.Online">
+      <p class="adp-eyebrow">Admin &amp; Moderator Portal</p>
+      <h1>Set a new password</h1>
+
+      <div class="adp-card">
+        <form id="adp-recovery-form">
+          <div class="adp-field">
+            <label class="adp-label" for="adp-recovery-password">New password</label>
+            <input class="adp-input" type="password" id="adp-recovery-password" required minlength="8" autocomplete="new-password">
+          </div>
+          <div class="adp-field">
+            <label class="adp-label" for="adp-recovery-password-confirm">Confirm new password</label>
+            <input class="adp-input" type="password" id="adp-recovery-password-confirm" required minlength="8" autocomplete="new-password">
+          </div>
+          <button type="submit" class="adp-submit" id="adp-recovery-submit">Set password</button>
+          <p id="adp-recovery-error" class="adp-error" hidden></p>
+          <p id="adp-recovery-success" class="adp-success-text" hidden></p>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
 <div id="adp-dash-view" hidden>
   <div class="adp-topbar">
     <div class="adp-brand">

@@ -36,6 +36,12 @@
   const filtersEl = document.getElementById("adp-filters");
   const signoutBtn = document.getElementById("adp-signout");
 
+  const recoveryView = document.getElementById("adp-recovery-view");
+  const recoveryForm = document.getElementById("adp-recovery-form");
+  const recoveryError = document.getElementById("adp-recovery-error");
+  const recoverySuccess = document.getElementById("adp-recovery-success");
+  const recoverySubmit = document.getElementById("adp-recovery-submit");
+
   const forgotLink = document.getElementById("adp-forgot-link");
   const backToLoginLink = document.getElementById("adp-back-to-login");
   const forgotForm = document.getElementById("adp-forgot-form");
@@ -541,7 +547,10 @@
     forgotSuccess.hidden = true;
     forgotSubmit.disabled = true;
     const email = document.getElementById("adp-forgot-email").value.trim();
-    const redirectTo = `${location.origin}${location.pathname.replace(/index\.html$/, "")}reset-password.html`;
+    // Redirect straight back to this same page — it detects the recovery
+    // token in the URL hash itself (see handleRecoveryHash below), so there's
+    // no separate reset-password page to maintain or allow-list.
+    const redirectTo = `${location.origin}${location.pathname.replace(/index\.html$/, "")}index.html`;
     try {
       const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
         method: "POST",
@@ -612,11 +621,75 @@
     }
   });
 
-  // Boot: if a session is already stored, verify it and the account's
-  // approval status before showing the dashboard.
-  if (session) {
-    loadMyProfileAndBoot();
-  } else {
-    showLogin();
+  // ---- Recovery link landing (no separate page — this page detects it) ----
+  // A password-recovery email link redirects here with the one-time
+  // recovery session in the URL hash: #access_token=...&type=recovery&...
+  function handleRecoveryHash() {
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const accessToken = hashParams.get("access_token");
+    if (hashParams.get("type") !== "recovery" || !accessToken) return false;
+
+    loginView.hidden = true;
+    dashView.hidden = true;
+    recoveryView.hidden = false;
+
+    recoveryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      recoveryError.hidden = true;
+      recoverySuccess.hidden = true;
+
+      const password = document.getElementById("adp-recovery-password").value;
+      const confirm = document.getElementById("adp-recovery-password-confirm").value;
+      if (password !== confirm) {
+        recoveryError.textContent = "Those passwords don't match.";
+        recoveryError.hidden = false;
+        return;
+      }
+
+      recoverySubmit.disabled = true;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({ password }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.msg || data.error_description || "Couldn't set that password.");
+        }
+
+        recoveryForm.hidden = true;
+        recoverySuccess.innerHTML = 'Password updated. <a href="#" id="adp-recovery-continue">Continue to sign in</a>.';
+        recoverySuccess.hidden = false;
+        history.replaceState(null, "", location.pathname); // scrub the token from the URL
+        document.getElementById("adp-recovery-continue").addEventListener("click", (ev) => {
+          ev.preventDefault();
+          recoveryView.hidden = true;
+          showLogin();
+        });
+      } catch (err) {
+        recoveryError.textContent = err.message;
+        recoveryError.hidden = false;
+      } finally {
+        recoverySubmit.disabled = false;
+      }
+    });
+
+    return true;
+  }
+
+  // Boot: a recovery link takes priority over any stored session; otherwise,
+  // if a session is already stored, verify it and the account's approval
+  // status before showing the dashboard.
+  if (!handleRecoveryHash()) {
+    if (session) {
+      loadMyProfileAndBoot();
+    } else {
+      showLogin();
+    }
   }
 })();
