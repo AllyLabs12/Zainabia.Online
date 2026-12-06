@@ -96,9 +96,10 @@
         '" data-topics="' + (item.topics || []).join(",") + '" data-juz="' + escapeHTML(item.juz) +
         '" data-search="' + searchBlob + '">' +
           '<div class="qc-card-head">' +
-            '<span class="qc-badge">' + item.n + "</span>" +
+            '<span class="qc-badge" aria-label="Surah ' + item.n + '">' + item.n + "</span>" +
             '<span class="qc-ar" lang="ar" dir="rtl">' + item.ar + "</span>" +
           "</div>" +
+          '<p class="qc-surah-num">Surah ' + item.n + "</p>" +
           '<p class="qc-translit">' + item.translit + "</p>" +
           '<h3 class="qc-en">' + item.en + "</h3>" +
           '<div class="qc-tag-row">' +
@@ -190,7 +191,8 @@
 
     const heroHTML =
       '<section class="qd-hero">' +
-        '<p class="qd-kicker">Resources · Know Your Qur’an · Surah ' + item.n + "</p>" +
+        '<p class="qd-kicker">Resources · Know Your Qur’an</p>' +
+        '<span class="qd-surah-chip">Surah ' + item.n + " of 114</span>" +
         '<div class="qd-ar" lang="ar" dir="rtl">' + item.ar + "</div>" +
         '<p class="qd-translit">' + item.translit + "</p>" +
         '<h1 class="qd-en">' + item.en + "</h1>" +
@@ -214,7 +216,7 @@
     const relatedHTML = (item.related || []).map((rn) => {
       const r = byN(rn);
       if (!r) return "";
-      return '<a href="quran-chapter.html?n=' + rn + '">' + r.en + " (" + rn + ")</a>";
+      return '<a href="quran-chapter.html?n=' + rn + '">Surah ' + rn + " — " + r.en + "</a>";
     }).join("");
 
     root.innerHTML = heroHTML +
@@ -274,10 +276,10 @@
       gridEl.innerHTML = matches.map((item) => (
         '<a class="qt-card" href="quran-chapter.html?n=' + item.n + '">' +
           '<div class="qt-card-head">' +
-            '<span class="qt-badge">' + item.n + "</span>" +
+            '<span class="qt-badge" aria-label="Surah ' + item.n + '">' + item.n + "</span>" +
             '<span class="qt-ar" lang="ar" dir="rtl">' + item.ar + "</span>" +
           "</div>" +
-          '<h3 class="qt-en">' + item.en + "</h3>" +
+          '<h3 class="qt-en"><b>Surah ' + item.n + "</b> — " + item.en + "</h3>" +
           '<p class="qt-overview">' + escapeHTML(item.overview) + "</p>" +
         "</a>"
       )).join("");
@@ -328,7 +330,7 @@
       function next() {
         current = DATA[Math.floor(Math.random() * DATA.length)];
         arEl.textContent = current.ar;
-        enEl.textContent = current.en + " (" + current.translit + ")";
+        enEl.textContent = "Surah " + current.n + " — " + current.en + " (" + current.translit + ")";
         feedbackEl.textContent = "";
         feedbackEl.className = "qg-feedback";
         optsEl.innerHTML = ["makki", "madani"].map((c) =>
@@ -368,7 +370,7 @@
         const distractors = sample(distractorPool, 3);
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.en + "</button>"
+          '<button class="qg-opt" data-n="' + o.n + '" type="button">Surah ' + o.n + " — " + o.en + "</button>"
         ).join("");
       }
       function next() {
@@ -389,8 +391,8 @@
         if (!btn || !current) return;
         total++;
         const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
-        if (correct) { score++; feedbackEl.textContent = "Correct — it was " + current.en + "!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — it was " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        if (correct) { score++; feedbackEl.textContent = "Correct — it was Surah " + current.n + ", " + current.en + "!"; feedbackEl.className = "qg-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — it was Surah " + current.n + ", " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 1100);
@@ -430,7 +432,7 @@
         const distractors = sample(pool.filter((d) => d.n !== current.n), Math.min(3, pool.length - 1));
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.en + "</button>"
+          '<button class="qg-opt" data-n="' + o.n + '" type="button">Surah ' + o.n + " — " + o.en + "</button>"
         ).join("");
       }
       optsEl.addEventListener("click", (e) => {
@@ -439,7 +441,7 @@
         total++;
         const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
         if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — that theme belongs to " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        else { feedbackEl.textContent = "Not quite — that theme belongs to Surah " + current.n + ", " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 1100);
@@ -517,21 +519,21 @@
         const item = (type === "theme" ? REAL : DATA)[Math.floor(Math.random() * (type === "theme" ? REAL.length : DATA.length))];
 
         if (type === "classification") {
-          qEl.textContent = "Is " + item.en + " (" + item.translit + ") Makki or Madani?";
+          qEl.textContent = "Is Surah " + item.n + " — " + item.en + " (" + item.translit + ") Makki or Madani?";
           const options = ["makki", "madani"];
           renderOptions(options.map((c) => ({ label: pillLabel(c), value: c })), item.classification);
         } else if (type === "verses") {
-          qEl.textContent = "How many verses does " + item.en + " have?";
+          qEl.textContent = "How many verses does Surah " + item.n + " — " + item.en + " have?";
           const distractors = sample([item.verses - 3, item.verses + 2, item.verses + 7].filter((v) => v > 0 && v !== item.verses), 3);
           const options = shuffle([item.verses].concat(distractors));
           renderOptions(options.map((v) => ({ label: String(v), value: v })), item.verses);
         } else if (type === "enname") {
-          qEl.textContent = "What is the English name of Surah " + item.translit + " (" + item.ar + ")?";
+          qEl.textContent = "What is the English name of Surah " + item.n + " — " + item.translit + " (" + item.ar + ")?";
           const distractors = sample(DATA.filter((d) => d.n !== item.n), 3);
           const options = shuffle([item].concat(distractors));
-          renderOptions(options.map((o) => ({ label: o.en, value: o.n })), item.n);
+          renderOptions(options.map((o) => ({ label: o.n + ". " + o.en, value: o.n })), item.n);
         } else if (type === "theme") {
-          qEl.textContent = "Which of these is a main theme of " + item.en + "?";
+          qEl.textContent = "Which of these is a main theme of Surah " + item.n + " — " + item.en + "?";
           const wrongPool = allThemes.filter((t) => !item.themes.includes(t));
           const distractors = sample(wrongPool.length >= 3 ? wrongPool : allThemes, 3);
           const correctTheme = item.themes[Math.floor(Math.random() * item.themes.length)];

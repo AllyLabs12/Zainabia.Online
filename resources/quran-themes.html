@@ -52,12 +52,14 @@
   .qt-card-head{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.4rem; }
   .qt-badge{
     display:inline-flex; align-items:center; justify-content:center;
-    min-width: 1.7rem; height: 1.7rem; padding: 0 .35rem; border-radius: 50%;
-    background: var(--accent); color: #1a1406; font-weight:700; flex: none;
-    font-size: calc(.75rem * var(--site-scale-general, 1));
+    min-width: 2.2rem; height: 2.2rem; padding: 0 .4rem; border-radius: 50%;
+    background: var(--accent); color: #1a1406; font-weight:800; flex: none;
+    font-size: calc(.95rem * var(--site-scale-general, 1));
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--accent);
   }
   .qt-ar{ font-family: var(--font-display); color: var(--text); font-size: calc(1.3rem * var(--site-scale-ar, 1)); }
   .qt-en{ color: var(--text); margin: 0; font-size: calc(.95rem * var(--site-scale-translit, 1)); }
+  .qt-en b{ color: var(--accent); font-weight:800; }
   .qt-overview{ color: var(--text-muted); font-size: calc(.82rem * var(--site-scale-general, 1)); margin: .3rem 0 0; }
 
   .qt-empty{ text-align:center; color: var(--text-muted); font-size: calc(.92rem * var(--site-scale-general, 1)); padding: 2rem 0; }
