@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin &amp; Moderator Portal — Zainabia.Online</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" type="image/png" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=20261206f">
+<style>
+  /* Admin portal — scoped styles (prefixed .adp-). Deliberately plain and
+     unthemed by visitor choice: this page is reached by direct link only,
+     never from site navigation, so it doesn't need the public theme switcher. */
+  .adp-wrap{ max-width: 640px; margin: 0 auto; padding: 4.5rem 1.5rem; text-align:center; }
+  .adp-mark{ width:56px; height:56px; border-radius:50%; border:1px solid var(--border); object-fit:contain; margin:0 auto 1.5rem; display:block; }
+  .adp-eyebrow{ color: var(--accent-soft); letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; font-weight:700; margin-bottom:.6rem; }
+  .adp-wrap h1{ font-size: clamp(1.6rem, 4vw, 2.1rem); margin-bottom: .6em; }
+  .adp-card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.75rem; text-align:left; margin-top: 2rem; }
+  .adp-card p{ font-size:.92rem; }
+  .adp-card ul{ margin: 0 0 1em; padding-left: 1.2em; color: var(--text-muted); font-size:.92rem; }
+  .adp-card li{ margin-bottom:.4em; }
+  .adp-status{ display:inline-flex; align-items:center; gap:.5rem; font-size:.8rem; font-weight:700; color: var(--accent-soft); background: color-mix(in srgb, var(--accent) 12%, transparent); border:1px solid var(--border); border-radius:999px; padding:.35rem .9rem; margin-bottom: 1rem; }
+  .adp-back{ display:inline-block; margin-top: 2rem; font-size:.85rem; color: var(--text-muted); border-bottom:1px solid var(--border); padding-bottom:.15rem; }
+  .adp-back:hover{ color: var(--accent-soft); }
+</style>
+</head>
+<body>
+
+<main id="adp-main">
+  <div class="adp-wrap">
+    <img class="adp-mark" src="../assets/logo-mark.png" alt="Zainabia.Online">
+    <p class="adp-eyebrow">Admin &amp; Moderator Portal</p>
+    <h1>This area isn't open yet</h1>
+
+    <div class="adp-card">
+      <span class="adp-status">🔒 Login not yet built</span>
+      <p>
+        Feedback and issue reports submitted from the site are already being collected
+        safely — this page is where admins and moderators will sign in to review,
+        triage, and respond to them.
+      </p>
+      <p>The sign-in system for this portal is being planned separately. Once it's in place, this page will show:</p>
+      <ul>
+        <li>Every feedback / report submission, newest first — with its category, message, and the exact page/section it came from</li>
+        <li>Submitter name &amp; WhatsApp number when shared, or "Anonymous" when not</li>
+        <li>Status tracking (new / in review / resolved) for admins and moderators</li>
+      </ul>
+      <p style="margin-bottom:0;">
+        Until real accounts exist, this route only shows this placeholder — the data
+        itself is protected at the database level, not just by this page being hard to find.
+      </p>
+    </div>
+
+    <a class="adp-back" href="../index.html">← Back to Zainabia.Online</a>
+  </div>
+</main>
+
+</body>
+</html>
