@@ -328,7 +328,7 @@
       function next() {
         current = DATA[Math.floor(Math.random() * DATA.length)];
         arEl.textContent = current.ar;
-        enEl.textContent = current.en + " (" + current.translit + ")";
+        enEl.textContent = current.translit;
         feedbackEl.textContent = "";
         feedbackEl.className = "qg-feedback";
         optsEl.innerHTML = ["makki", "madani"].map((c) =>
@@ -341,7 +341,7 @@
         total++;
         const correct = btn.getAttribute("data-choice") === current.classification;
         if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — " + current.en + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        else { feedbackEl.textContent = "Not quite — " + current.translit + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qg-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 900);
@@ -368,7 +368,7 @@
         const distractors = sample(distractorPool, 3);
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.en + "</button>"
+          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
         ).join("");
       }
       function next() {
@@ -389,8 +389,8 @@
         if (!btn || !current) return;
         total++;
         const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
-        if (correct) { score++; feedbackEl.textContent = "Correct — it was " + current.en + "!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — it was " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        if (correct) { score++; feedbackEl.textContent = "Correct — it was " + current.translit + "!"; feedbackEl.className = "qg-feedback is-correct"; }
+        else { feedbackEl.textContent = "Not quite — it was " + current.translit + "."; feedbackEl.className = "qg-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 1100);
@@ -430,7 +430,7 @@
         const distractors = sample(pool.filter((d) => d.n !== current.n), Math.min(3, pool.length - 1));
         const options = shuffle([current].concat(distractors));
         optsEl.innerHTML = options.map((o) =>
-          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.en + "</button>"
+          '<button class="qg-opt" data-n="' + o.n + '" type="button">' + o.translit + "</button>"
         ).join("");
       }
       optsEl.addEventListener("click", (e) => {
@@ -439,7 +439,7 @@
         total++;
         const correct = parseInt(btn.getAttribute("data-n"), 10) === current.n;
         if (correct) { score++; feedbackEl.textContent = "Correct!"; feedbackEl.className = "qg-feedback is-correct"; }
-        else { feedbackEl.textContent = "Not quite — that theme belongs to " + current.en + "."; feedbackEl.className = "qg-feedback is-wrong"; }
+        else { feedbackEl.textContent = "Not quite — that theme belongs to " + current.translit + "."; feedbackEl.className = "qg-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
         setTimeout(next, 1100);
@@ -465,7 +465,7 @@
         feedbackEl.className = "qg-feedback";
         poolEl.innerHTML = round.map((item) =>
           '<li class="qg-order-item" data-n="' + item.n + '" tabindex="0">' +
-            '<span>' + item.en + " (" + item.translit + ")</span>" +
+            '<span>' + item.translit + "</span>" +
             '<span class="qg-order-pos"></span>' +
           "</li>"
         ).join("");
@@ -517,11 +517,11 @@
         const item = (type === "theme" ? REAL : DATA)[Math.floor(Math.random() * (type === "theme" ? REAL.length : DATA.length))];
 
         if (type === "classification") {
-          qEl.textContent = "Is " + item.en + " (" + item.translit + ") Makki or Madani?";
+          qEl.textContent = "Is " + item.translit + " Makki or Madani?";
           const options = ["makki", "madani"];
           renderOptions(options.map((c) => ({ label: pillLabel(c), value: c })), item.classification);
         } else if (type === "verses") {
-          qEl.textContent = "How many verses does " + item.en + " have?";
+          qEl.textContent = "How many verses does " + item.translit + " have?";
           const distractors = sample([item.verses - 3, item.verses + 2, item.verses + 7].filter((v) => v > 0 && v !== item.verses), 3);
           const options = shuffle([item.verses].concat(distractors));
           renderOptions(options.map((v) => ({ label: String(v), value: v })), item.verses);
@@ -531,7 +531,7 @@
           const options = shuffle([item].concat(distractors));
           renderOptions(options.map((o) => ({ label: o.en, value: o.n })), item.n);
         } else if (type === "theme") {
-          qEl.textContent = "Which of these is a main theme of " + item.en + "?";
+          qEl.textContent = "Which of these is a main theme of " + item.translit + "?";
           const wrongPool = allThemes.filter((t) => !item.themes.includes(t));
           const distractors = sample(wrongPool.length >= 3 ? wrongPool : allThemes, 3);
           const correctTheme = item.themes[Math.floor(Math.random() * item.themes.length)];
