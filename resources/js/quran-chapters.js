@@ -347,7 +347,7 @@
         else { feedbackEl.textContent = "Not quite — " + surahLabel(current) + " is " + pillLabel(current.classification) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
-        setTimeout(next, 2000);
+        setTimeout(next, 4000);
       });
       next();
     })();
@@ -396,7 +396,7 @@
         else { feedbackEl.textContent = "Not quite — it was " + surahLabel(current) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
-        setTimeout(next, 2000);
+        setTimeout(next, 4000);
       });
       nextClueBtn.addEventListener("click", () => {
         if (!current) return;
@@ -445,7 +445,7 @@
         else { feedbackEl.textContent = "Not quite — that theme belongs to " + surahLabel(current) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
-        setTimeout(next, 2000);
+        setTimeout(next, 4000);
       });
       next();
     })();
@@ -488,7 +488,7 @@
           if (placedCount === round.length) {
             feedbackEl.textContent = "Round complete — well done!";
             feedbackEl.className = "qz-feedback is-correct";
-            setTimeout(newRound, 2000);
+            setTimeout(newRound, 4000);
           }
         } else {
           feedbackEl.textContent = "Not yet — find the lowest-numbered Surah remaining first.";
@@ -546,7 +546,7 @@
         }
         scoreEl.textContent = score;
         totalEl.textContent = total;
-        setTimeout(next, 2000);
+        setTimeout(next, 4000);
       });
       next();
     })();
@@ -597,7 +597,7 @@
         else { feedbackEl.textContent = "Not quite — that hook belongs to " + surahLabel(current) + "."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
-        setTimeout(next, 2000);
+        setTimeout(next, 4000);
       });
       next();
     })();
@@ -664,7 +664,7 @@
         else { feedbackEl.textContent = "Not quite — try the next one."; feedbackEl.className = "qz-feedback is-wrong"; }
         scoreEl.textContent = score;
         totalEl.textContent = total;
-        setTimeout(next, 2000);
+        setTimeout(next, 4000);
       });
       next();
     })();
