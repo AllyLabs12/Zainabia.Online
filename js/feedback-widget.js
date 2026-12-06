@@ -53,7 +53,7 @@
     overlay.innerHTML = `
       <div class="fb-modal" role="dialog" aria-modal="true" aria-labelledby="fb-modal-title">
         <div class="fb-modal-head">
-          <h3 id="fb-modal-title">Feedback &amp; Report Issue</h3>
+          <h3 id="fb-modal-title">Feedback &amp; Report</h3>
           <button type="button" class="fb-modal-close" id="fb-modal-close" aria-label="Close">✕</button>
         </div>
         <p id="fb-modal-context" class="fb-modal-context"></p>
@@ -198,7 +198,7 @@
   }
 
   function navLinkHtml() {
-    return `<span class="fb-nav-icon" aria-hidden="true">💬</span>Feedback / Report Issue`;
+    return `<span class="fb-nav-icon" aria-hidden="true">💬</span>Feedback / Report`;
   }
 
   function injectNavLinks() {
@@ -243,7 +243,12 @@
   }
 
   function injectSectionTriggers() {
-    const sections = document.querySelectorAll("main#main > section");
+    // Match any top-level <main>'s direct <section> children, rather than
+    // requiring main#main specifically — resources/tajweed.html uses
+    // <main id="cover">, and a selector tied to #main silently found zero
+    // sections there, so every submission from that page fell back to the
+    // generic "(general)" tag no matter which lesson the visitor was on.
+    const sections = document.querySelectorAll("main > section");
     sections.forEach((section, i) => {
       if (section.querySelector(":scope > .fb-section-trigger")) return;
 
