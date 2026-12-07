@@ -5,6 +5,11 @@ name: Supabase keep-alive
 # query against the project's database (via PostgREST) so the project
 # never goes long enough without activity to be paused.
 #
+# It reads from a dedicated `heartbeat` table (one row, no real data)
+# that anon has SELECT on — it does NOT read `feedback`, since anon is
+# deliberately insert-only there so visitors can't read each other's
+# submitted feedback.
+#
 # The values below are the project's public anon/publishable key and
 # URL, which are already shipped client-side in js/feedback-widget.js
 # and admin-corner/*.js — they are safe to read here, since they are
@@ -25,7 +30,7 @@ jobs:
           SUPABASE_ANON_KEY: "sb_publishable_Ck4UEP5Yr_-D6r0Mwfo6nA_xQ38q_ok"
         run: |
           status=$(curl -s -o /tmp/body.json -w "%{http_code}" \
-            "$SUPABASE_URL/rest/v1/feedback?select=id&limit=1" \
+            "$SUPABASE_URL/rest/v1/heartbeat?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY")
           echo "Supabase responded with HTTP $status"
           cat /tmp/body.json
