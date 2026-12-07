@@ -1,0 +1,34 @@
+name: Supabase keep-alive
+
+# Supabase's Free plan pauses a project after ~7 days with no database
+# activity. This workflow runs every 3 days and makes one small, real
+# query against the project's database (via PostgREST) so the project
+# never goes long enough without activity to be paused.
+#
+# The values below are the project's public anon/publishable key and
+# URL, which are already shipped client-side in js/feedback-widget.js
+# and admin-corner/*.js — they are safe to read here, since they are
+# restricted by Row Level Security the same way they are in the browser.
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"  # every 3 days at 03:17 UTC
+  workflow_dispatch: {}      # allow a manual run from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Supabase to keep the project active
+        env:
+          SUPABASE_URL: "https://tcieycmxsmfukmzzlryv.supabase.co"
+          SUPABASE_ANON_KEY: "sb_publishable_Ck4UEP5Yr_-D6r0Mwfo6nA_xQ38q_ok"
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/feedback?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Supabase responded with HTTP $status"
+          if [ "$status" -ge 400 ]; then
+            echo "::warning::Keep-alive ping got HTTP $status from Supabase"
+          fi
