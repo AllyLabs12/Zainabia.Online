@@ -109,9 +109,10 @@
         '" data-topics="' + (item.topics || []).join(",") + '" data-juz="' + escapeHTML(item.juz) +
         '" data-search="' + searchBlob + '">' +
           '<div class="qc-card-head">' +
-            '<span class="qc-badge">' + item.n + "</span>" +
+            '<span class="qc-badge" aria-label="Surah ' + item.n + '">' + item.n + "</span>" +
             '<span class="qc-ar" lang="ar" dir="rtl">' + item.ar + "</span>" +
           "</div>" +
+          '<p class="qc-surah-num">Surah ' + item.n + "</p>" +
           '<p class="qc-translit">' + item.translit + "</p>" +
           '<h3 class="qc-en">' + item.en + "</h3>" +
           '<div class="qc-tag-row">' +
@@ -203,7 +204,8 @@
 
     const heroHTML =
       '<section class="qd-hero">' +
-        '<p class="qd-kicker">Resources · Know Your Qur’an · Surah ' + item.n + "</p>" +
+        '<p class="qd-kicker">Resources · Know Your Qur’an</p>' +
+        '<span class="qd-surah-chip">Surah ' + item.n + " of 114</span>" +
         '<div class="qd-ar" lang="ar" dir="rtl">' + item.ar + "</div>" +
         '<p class="qd-translit">' + item.translit + "</p>" +
         '<h1 class="qd-en">' + item.en + "</h1>" +
@@ -227,7 +229,7 @@
     const relatedHTML = (item.related || []).map((rn) => {
       const r = byN(rn);
       if (!r) return "";
-      return '<a href="quran-chapter.html?n=' + rn + '">' + r.en + " (" + rn + ")</a>";
+      return '<a href="quran-chapter.html?n=' + rn + '">Surah ' + rn + " — " + r.en + "</a>";
     }).join("");
 
     root.innerHTML = heroHTML +
@@ -287,10 +289,10 @@
       gridEl.innerHTML = matches.map((item) => (
         '<a class="qt-card" href="quran-chapter.html?n=' + item.n + '">' +
           '<div class="qt-card-head">' +
-            '<span class="qt-badge">' + item.n + "</span>" +
+            '<span class="qt-badge" aria-label="Surah ' + item.n + '">' + item.n + "</span>" +
             '<span class="qt-ar" lang="ar" dir="rtl">' + item.ar + "</span>" +
           "</div>" +
-          '<h3 class="qt-en">' + item.en + "</h3>" +
+          '<h3 class="qt-en"><b>Surah ' + item.n + "</b> — " + item.en + "</h3>" +
           '<p class="qt-overview">' + escapeHTML(item.overview) + "</p>" +
         "</a>"
       )).join("");
